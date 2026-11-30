@@ -435,6 +435,19 @@ kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 
 /* phones: Guide / View chips sit on the right, above the action button */
 @media (pointer:coarse){.toast{bottom:auto!important;height:auto!important}#bGuide,#bView{position:absolute;right:max(18px,env(safe-area-inset-right,0px));height:44px;min-width:84px;z-index:4}
 #bGuide{bottom:calc(env(safe-area-inset-bottom,0px) + 168px)}#bView{bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}}
+
+/* orb conversation */
+.orbLog{display:grid;gap:12px;max-height:min(46vh,420px);overflow-y:auto;margin:18px 0 16px;padding-right:4px}
+.orbMsg{margin:0;padding:12px 16px;border-radius:16px;line-height:1.55;font-size:16px;max-width:88%;white-space:pre-wrap;word-wrap:break-word}
+.orbMsg.orb{background:rgba(110,66,163,.18);border:1px solid rgba(180,155,224,.35);justify-self:start;border-bottom-left-radius:4px}
+.orbMsg.me{background:rgba(255,255,255,.08);justify-self:end;border-bottom-right-radius:4px}
+.orbForm{display:flex;gap:10px}
+.orbForm input{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.22);border-radius:999px;color:#fff;font:inherit;font-size:16px;padding:0 18px;height:48px}
+.orbForm input:focus{outline:none;border-color:#b49be0}
+.orbForm .btn{border-radius:999px;min-height:48px}
+.orbSug{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.orbSug button{background:none;border:1px solid rgba(180,155,224,.45);color:#d9cbf3;border-radius:999px;padding:8px 14px;font-size:13.5px;cursor:pointer}
+.orbSug button:hover{background:rgba(110,66,163,.3)}
 </style>
 
 <!-- ======================= INTRO FILM ======================= -->

@@ -8,9 +8,9 @@
 
   /* ---------- sitting ---------- */
   function plSeat(q){if(!q.c){for(var i=0;i<cols.length;i++){var c=cols[i];if(q.x>c.x1&&q.x<c.x2&&q.z>c.z1&&q.z<c.z2){q.c=c;break}}}
-    PL.seat=q;if(q.c)q.c.off=true;P.vx=P.vz=0;auto=null;P.yaw=q.yaw;P.pitch=-.05;toast(coarse?'Move the joystick to stand up.':'Press W A S D or E to stand up.')}
+    PL.seat=q;if(q.c)q.c.off=true;PL.offd=inter.filter(function(o){return !o.off&&o!==PL.standI});PL.offd.forEach(function(o){o.off=true});if(PL.standI)PL.standI.off=false;P.vx=P.vz=0;auto=null;P.yaw=q.yaw;P.pitch=-.05;toast(coarse?'Move the joystick to stand up.':'Press W A S D or E to stand up.')}
   function plSit(p){plSeat({x:p[1]+Math.sin(p[3])*.12,z:p[2]+Math.cos(p[3])*.12,yaw:p[3]+Math.PI,c:p.col,h:0})}
-  function plStand(){var s=PL.seat;if(!s)return;PL.seat=null;
+  function plStand(){var s=PL.seat;if(!s)return;PL.seat=null;(PL.offd||[]).forEach(function(o){o.off=false});PL.offd=null;if(PL.standI)PL.standI.off=true;
     if(s.cin){P.x=s.x;P.z=-46.5;P.yaw=0}else{P.x=s.x-Math.sin(s.yaw)*.95;P.z=s.z-Math.cos(s.yaw)*.95}if(s.c)setTimeout(function(){s.c.off=false},400)}
   /* benches: sit at the spot nearest you, facing away from the bench on your side (or a fixed way, e.g. the screen) */
   function plBench(b){var cx=(b.x1+b.x2)/2,cz=(b.z1+b.z2)/2,alongX=(b.x2-b.x1)>=(b.z2-b.z1),len=alongX?b.x2-b.x1:b.z2-b.z1;
@@ -28,6 +28,7 @@
     [-1,1].forEach(function(s){B.push({x1:s*7.8-.35,x2:s*7.8+.35,z1:-21.5,z2:-18.5});[17,25].forEach(function(z){B.push({x1:s*12.6-.3,x2:s*12.6+.3,z1:z-1.2,z2:z+1.2})})});
     addInter(-17.25,-46.3,null,1.25,'Sit','Take a seat in the cinema',function(){if(PL.seat){plStand();return}plSeat({x:Math.max(-20.5,Math.min(-14,P.x)),z:-50.4,yaw:0,h:.2,cin:1})});
     B.forEach(plBench);
+    PL.standI=addInter(0,0,null,3,'Stand','Stand up',function(){plStand()});PL.standI.off=true;
   });
 
   /* ---------- the mannequin ---------- */
@@ -151,7 +152,7 @@
     if(!PL.av)return;var play=mode==='play';
     /* seated: hold position, lower the eye; any movement stands up */
     if(PL.seat){var mv=keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight||Math.hypot(joy.x,joy.y)>.3;
-      if(mv&&play)plStand();else{P.x=PL.seat.x;P.z=PL.seat.z;P.vx=P.vz=0}}
+      if(mv&&play)plStand();else{P.x=PL.seat.x;P.z=PL.seat.z;P.vx=P.vz=0;PL.standI.x=P.x-Math.sin(P.yaw)*.5;PL.standI.z=P.z-Math.cos(P.yaw)*.5}}
     PL.camT+=((PL.seat?1.12+(PL.seat.h||0):EYE)-PL.camT)*Math.min(1,dt*4);
     var dy=PL.camT-EYE;
     /* third person blend */
