@@ -31,7 +31,7 @@
   function propsLoad(){
     if(!T.GLTFLoader)return;
     var ld=new T.GLTFLoader(),cache={},maxA=R.capabilities.getMaxAnisotropy(),low=lookTier()==='low';
-    function get(id,cb){if(cache[id]){cache[id].push(cb);return}cache[id]=[cb];
+    function get(id,cb){if(cache[id]){if(cache[id].done)cb(cache[id].done);else cache[id].push(cb);return}cache[id]=[cb];
       ld.load('assets/models/'+id+'/'+id+'.json',function(g){var q=cache[id];cache[id]={done:g};q.forEach(function(f){f(g)})},undefined,function(e){console.warn('props: '+id,e)})}
     var pend=PROPS.slice();
     HOOKS.frame.push(function(){if(!pend.length||mode==='load')return;

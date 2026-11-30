@@ -7,14 +7,27 @@
   var PL_SEATS={mid_century_lounge_chair:1,sofa_03:1,modern_arm_chair_01:1};
 
   /* ---------- sitting ---------- */
-  function plSit(p){var a=p[3]+Math.PI,fx=Math.sin(p[3]),fz=Math.cos(p[3]);
-    PL.seat={x:p[1]+fx*.12,z:p[2]+fz*.12,yaw:a,c:p.col};if(p.col)p.col.off=true;
-    P.vx=P.vz=0;auto=null;P.yaw=a;P.pitch=-.05;toast(coarse?'Move the joystick to stand up.':'Press W A S D or E to stand up.')}
+  function plSeat(q){if(!q.c){for(var i=0;i<cols.length;i++){var c=cols[i];if(q.x>c.x1&&q.x<c.x2&&q.z>c.z1&&q.z<c.z2){q.c=c;break}}}
+    PL.seat=q;if(q.c)q.c.off=true;P.vx=P.vz=0;auto=null;P.yaw=q.yaw;P.pitch=-.05;toast(coarse?'Move the joystick to stand up.':'Press W A S D or E to stand up.')}
+  function plSit(p){plSeat({x:p[1]+Math.sin(p[3])*.12,z:p[2]+Math.cos(p[3])*.12,yaw:p[3]+Math.PI,c:p.col,h:0})}
   function plStand(){var s=PL.seat;if(!s)return;PL.seat=null;
-    P.x=s.x-Math.sin(s.yaw)*.95;P.z=s.z-Math.cos(s.yaw)*.95;if(s.c)setTimeout(function(){s.c.off=false},400)}
+    if(s.cin){P.x=s.x;P.z=-46.5;P.yaw=0}else{P.x=s.x-Math.sin(s.yaw)*.95;P.z=s.z-Math.cos(s.yaw)*.95}if(s.c)setTimeout(function(){s.c.off=false},400)}
+  /* benches: sit at the spot nearest you, facing away from the bench on your side (or a fixed way, e.g. the screen) */
+  function plBench(b){var cx=(b.x1+b.x2)/2,cz=(b.z1+b.z2)/2,alongX=(b.x2-b.x1)>=(b.z2-b.z1),len=alongX?b.x2-b.x1:b.z2-b.z1;
+    addInter(cx,cz,null,len/2+1.3,'Sit','Sit on the bench',function(){if(PL.seat){plStand();return}
+      var x,z,yaw;if(alongX){x=Math.max(b.x1+.35,Math.min(b.x2-.35,P.x));var sd=b.face!=null?0:(P.z>cz?1:-1);z=cz+sd*.08;yaw=b.face!=null?b.face:(sd>0?0:Math.PI)}
+      else{z=Math.max(b.z1+.35,Math.min(b.z2-.35,P.z));var sx=P.x>cx?1:-1;x=cx+sx*.08;yaw=b.face!=null?b.face:(sx>0?-Math.PI/2:Math.PI/2)}
+      /* yaw 0 looks toward -z; to face +z we turn around */
+      if(b.face==null&&alongX)yaw=sd>0?Math.PI:0;
+      plSeat({x:x,z:z,yaw:yaw,h:b.h||0})})}
   HOOKS.afterBuild.push(function(){
     PROPS.forEach(function(p){if(!PL_SEATS[p[0]])return;
       var o=addInter(p[1],p[2],null,1.9,'Sit','Sit down',function(){if(PL.seat)plStand();else plSit(p)});p.inter=o});
+    var B=[];scene.updateMatrixWorld(true);
+    scene.traverse(function(o){if(o.isMesh&&o.material===MAT.bench){var bb=new T.Box3().setFromObject(o);if(bb.max.y<.7)B.push({x1:bb.min.x,x2:bb.max.x,z1:bb.min.z,z2:bb.max.z})}});
+    [-1,1].forEach(function(s){B.push({x1:s*7.8-.35,x2:s*7.8+.35,z1:-21.5,z2:-18.5});[17,25].forEach(function(z){B.push({x1:s*12.6-.3,x2:s*12.6+.3,z1:z-1.2,z2:z+1.2})})});
+    addInter(-17.25,-46.3,null,1.25,'Sit','Take a seat in the cinema',function(){if(PL.seat){plStand();return}plSeat({x:Math.max(-20.5,Math.min(-14,P.x)),z:-50.4,yaw:0,h:.2,cin:1})});
+    B.forEach(plBench);
   });
 
   /* ---------- the mannequin ---------- */
@@ -139,12 +152,12 @@
     /* seated: hold position, lower the eye; any movement stands up */
     if(PL.seat){var mv=keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight||Math.hypot(joy.x,joy.y)>.3;
       if(mv&&play)plStand();else{P.x=PL.seat.x;P.z=PL.seat.z;P.vx=P.vz=0}}
-    PL.camT+=((PL.seat?1.12:EYE)-PL.camT)*Math.min(1,dt*4);
+    PL.camT+=((PL.seat?1.12+(PL.seat.h||0):EYE)-PL.camT)*Math.min(1,dt*4);
     var dy=PL.camT-EYE;
     /* third person blend */
     PL.tp+=((PL.third&&mode!=='intro'&&mode!=='anim'?1:0)-PL.tp)*Math.min(1,dt*(S.reduced?20:5));
     var av=PL.av;av.visible=PL.tp>.05;
-    if(av.visible){av.position.set(P.x,PL.seat?-.38:0,P.z);av.rotation.y=P.yaw+Math.PI;
+    if(av.visible){av.position.set(P.x,PL.seat?-.38+(PL.seat.h||0):0,P.z);av.rotation.y=P.yaw+Math.PI;
       var sp2=Math.hypot(P.vx,P.vz);PL.swing+=dt*sp2*2.9;var amp=Math.min(1,sp2/3)*.55,s=Math.sin(PL.swing)*amp,L=PL.limbs;
       if(PL.seat){L.ll.rotation.x=L.rl.rotation.x=-1.45;L.la.rotation.x=L.ra.rotation.x=-.5}else{L.ll.rotation.x=s;L.rl.rotation.x=-s;L.la.rotation.x=-s*.8;L.ra.rotation.x=s*.8}}
     /* camera: lowered when seated; pulled behind the shoulder in third person, never through a wall */
