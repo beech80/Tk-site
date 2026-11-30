@@ -92,7 +92,7 @@
       x.fillStyle='#d9d6df';x.font='500 44px Inter,sans-serif';x.fillText('testaments.press',GM,960);
       x.textAlign='center';x.fillStyle='#fff';x.font='400 70px "Bodoni Moda",serif';sp(x,'EVERY CHAPTER',GW/2,GH*.78,10,'center');sp(x,'MATTERS.',GW/2,GH*.78+92,10,'center')});
     var maxA=R.capabilities.getMaxAnisotropy();
-    return P_.map(function(fn){var t=ctex(GW,GH,function(x){x.__fit=1;fn(x)});t.anisotropy=maxA;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t});
+    return P_.map(function(fn){var t=ctex(GW,GH,function(x){x.__fit=1;x.__plain=1;fn(x)});t.anisotropy=maxA;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t});
   }
   function plGuide(){
     PL.pages=plPages();var g=new T.Group(),W=.2,H=W*GH/GW;PL.gw=W;
@@ -156,5 +156,7 @@
     /* the guide rises from below the frame */
     PL.gT+=((PL.gOpen&&play?1:0)-PL.gT)*Math.min(1,dt*(S.reduced?20:7));var gd=PL.guide;gd.visible=PL.gT>.01;
     if(PL.flip>0){PL.flip=Math.min(1,PL.flip+dt*2.4);var fe=PL.flip<.5?2*PL.flip*PL.flip:1-Math.pow(-2*PL.flip+2,2)/2;PL.leaf.rotation.y=-.1*(1-fe)+(-Math.PI+.1)*fe;PL.leaf.position.z=.02*Math.sin(Math.PI*fe);if(PL.flip>=1){PL.flip=0;PL.leaf.visible=false;plSpread()}}
+    /* phones: draw at full screen sharpness while the guide is held open */
+    var sharp=coarse&&PL.gT>.6;if(sharp!==PL.sharp){PL.sharp=sharp;if(sharp)R.setPixelRatio(Math.min(window.devicePixelRatio||1,3));else quality();HOOKS.resize.forEach(function(f){f(innerWidth,innerHeight)})}
     if(gd.visible){var e=1-Math.pow(1-PL.gT,3),asp=innerWidth/innerHeight,nar=asp<1;gd.position.set(0,-.66+.55*e,nar?-.7:-.56);gd.rotation.x=-.55+.49*e;gd.scale.setScalar(nar?1.12:.98)}
   });
