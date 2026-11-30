@@ -431,6 +431,10 @@ kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 
 .card.light .x{background:rgba(245,243,239,.95);color:#080808}
 .card > *:not(.x){position:relative;z-index:1}
 @media (max-width:600px){.card{padding-top:74px}.card h2{margin-top:6px}.card .x{position:sticky;top:0;float:right;margin:-58px -8px 0 0}}
+
+/* phones: Guide / View chips sit on the right, above the action button */
+@media (pointer:coarse){.toast{bottom:auto!important;height:auto!important}#bGuide,#bView{position:absolute;right:max(18px,env(safe-area-inset-right,0px));height:44px;min-width:84px;z-index:4}
+#bGuide{bottom:calc(env(safe-area-inset-bottom,0px) + 168px)}#bView{bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}}
 </style>
 
 <!-- ======================= INTRO FILM ======================= -->

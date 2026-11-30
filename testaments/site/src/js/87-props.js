@@ -43,7 +43,7 @@
           ['map','normalMap','roughnessMap','metalnessMap','aoMap'].forEach(function(k){if(mt[k])mt[k].anisotropy=low?1:Math.min(8,maxA)});
           mt.envMapIntensity=.6;if(low)mt.normalMap=null;
           m.castShadow=false;m.receiveShadow=false});
-        scene.add(o);if(p[5])col(p[1]-p[5],p[1]+p[5],p[2]-p[5],p[2]+p[5]);
+        scene.add(o);if(p[5])p.col=col(p[1]-p[5],p[1]+p[5],p[2]-p[5],p[2]+p[5]);
       });
     }
   }
