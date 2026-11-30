@@ -38,17 +38,18 @@
 
     /* touch: a joystick appears under the left thumb; the right side looks; taps use or walk */
     var joyEl=$('joy'),knob=$('knob'),jid=null,jo=null,lid=null,lx=0,ly=0,tap=null,jtap=null,JR=52;joyEl.hidden=!coarse;
-    function joyAt(x,y){jo={x:x,y:y};joyEl.style.left=x+'px';joyEl.style.top=y+'px';joyEl.classList.add('live')}
-    function mj(t){var dx=t.clientX-jo.x,dy=t.clientY-jo.y,d=Math.hypot(dx,dy);if(d>JR){/* drag the base along so the thumb never loses it */var k=(d-JR)/d;jo.x+=dx*k;jo.y+=dy*k;joyEl.style.left=jo.x+'px';joyEl.style.top=jo.y+'px';dx=t.clientX-jo.x;dy=t.clientY-jo.y;d=JR}
+    function joyBase(){var r=joyEl.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}}
+    function joyAt(x,y){jo=joyBase();joyEl.classList.add('live')}  /* the joystick stays put: the base never moves */
+    function mj(t){var dx=t.clientX-jo.x,dy=t.clientY-jo.y,d=Math.hypot(dx,dy);if(d>JR){dx*=JR/d;dy*=JR/d;d=JR}
       knob.style.transform='translate('+dx+'px,'+dy+'px)';var m=Math.max(0,d-8)/(JR-8),a=Math.atan2(dy,dx);m=m*m*(1.6-.6*m);/* soft start for precise creeping, full speed at the rim */joy.x=Math.cos(a)*m;joy.y=Math.sin(a)*m;if(m>.1)uiMoved()}
-    function joyOff(){jid=null;jo=null;joy.x=joy.y=0;knob.style.transform='';joyEl.classList.remove('live');joyEl.style.left=joyEl.style.top=''}
+    function joyOff(){jid=null;jo=null;joy.x=joy.y=0;knob.style.transform='';joyEl.classList.remove('live')}
     canvas.addEventListener('touchstart',function(e){
       e.preventDefault();if(mode==='anim'){skipAnim();return}if(mode!=='play')return;
       Array.prototype.forEach.call(e.changedTouches,function(t){
-        if(jid===null&&t.clientX<window.innerWidth*.42){jid=t.identifier;joyAt(t.clientX,t.clientY);jtap={t:performance.now(),x:t.clientX,y:t.clientY}}
+        if(jid===null&&(function(){var b=joyBase();return Math.hypot(t.clientX-b.x,t.clientY-b.y)<110})()){jid=t.identifier;joyAt();jtap={t:performance.now(),x:t.clientX,y:t.clientY};mj(t)}
         else if(lid===null){lid=t.identifier;lx=t.clientX;ly=t.clientY;tap={t:performance.now(),m:0}}})},{passive:false});
     document.addEventListener('touchmove',function(e){var used=false;Array.prototype.forEach.call(e.changedTouches,function(t){
-      if(t.identifier===jid){if(jtap&&Math.hypot(t.clientX-jtap.x,t.clientY-jtap.y)>10)jtap=null;if(!jtap)mj(t);used=true}
+      if(t.identifier===jid){if(jtap&&Math.hypot(t.clientX-jtap.x,t.clientY-jtap.y)>10)jtap=null;mj(t);used=true}
       else if(t.identifier===lid){var dx=t.clientX-lx,dy=t.clientY-ly;lx=t.clientX;ly=t.clientY;if(tap)tap.m+=Math.abs(dx)+Math.abs(dy);if(!tap||tap.m>6)lookBy(dx,dy*.8,.0048);used=true}});if(used)e.preventDefault()},{passive:false});
     function endT(e){Array.prototype.forEach.call(e.changedTouches,function(t){
       if(t.identifier===jid){var wasTap=jtap&&performance.now()-jtap.t<320;joyOff();if(wasTap&&e.type==='touchend')tapAt(t.clientX,t.clientY);jtap=null}

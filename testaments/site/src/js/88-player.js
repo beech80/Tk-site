@@ -35,12 +35,12 @@
 
   /* ---------- the guide: a six-page printed booklet ---------- */
   var GW=1240,GH=1640,GM=118,INK='#111114',IVORY='#f4f1ea',MUTE='#8b867d',VIO='#6E42A3';
-  function gHead(x,dark,n){x.textAlign='left';x.fillStyle=dark?'#8d8a93':MUTE;x.font='500 30px Inter,sans-serif';sp(x,'TESTAMENTS · MUSEUM GUIDE',GM,104,5,'left');
+  function gHead(x,dark,n){x.textAlign='left';x.fillStyle=dark?'#8d8a93':MUTE;x.font='500 38px Inter,sans-serif';sp(x,'TESTAMENTS · MUSEUM GUIDE',GM,104,5,'left');
     x.fillStyle=dark?'rgba(255,255,255,.16)':'rgba(17,17,20,.14)';x.fillRect(GM,130,GW-GM*2,2);
-    x.textAlign='center';x.fillStyle=dark?'#8d8a93':MUTE;x.font='500 30px Inter,sans-serif';x.fillText(String(n).padStart(2,'0'),GW/2,GH-82)}
-  function gTitle(x,k,t,y,dark){x.textAlign='left';x.fillStyle=VIO;x.fillRect(GM,y-118,64,4);
-    x.fillStyle=dark?'#b9a6e3':VIO;x.font='600 32px Inter,sans-serif';sp(x,k,GM,y-66,6,'left');
-    x.fillStyle=dark?'#fff':INK;x.font='400 112px "Bodoni Moda",serif';x.fillText(t,GM,y+50)}
+    x.textAlign='center';x.fillStyle=dark?'#8d8a93':MUTE;x.font='500 38px Inter,sans-serif';x.fillText(String(n).padStart(2,'0'),GW/2,GH-82)}
+  function gTitle(x,k,t,y,dark){x.textAlign='left';x.fillStyle=VIO;x.fillRect(GM,y-160,64,4);
+    x.fillStyle=dark?'#b9a6e3':VIO;x.font='600 40px Inter,sans-serif';sp(x,k,GM,y-104,6,'left');
+    x.fillStyle=dark?'#fff':INK;x.font='400 140px "Bodoni Moda",serif';x.fillText(t,GM,y+50)}
   function gPaper(x,dark){var g=x.createLinearGradient(0,0,GW,GH);
     if(dark){g.addColorStop(0,'#141318');g.addColorStop(1,'#0b0b0e')}else{g.addColorStop(0,'#f7f4ee');g.addColorStop(1,'#efebe2')}
     x.fillStyle=g;x.fillRect(0,0,GW,GH)}
@@ -48,49 +48,49 @@
     var P_=[];
     /* 1  cover */
     P_.push(function(x){gPaper(x,1);x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;x.strokeRect(64,64,GW-128,GH-128);
-      x.textAlign='center';x.fillStyle='#fff';x.font='500 132px "Bodoni Moda",serif';sp(x,'TESTAMENTS',GW/2,GH*.38,20,'center');
+      x.textAlign='center';x.fillStyle='#fff';x.font='500 165px "Bodoni Moda",serif';sp(x,'TESTAMENTS',GW/2,GH*.38,20,'center');
       x.fillStyle=VIO;x.fillRect(GW/2-50,GH*.43,100,4);
-      x.textAlign='center';x.fillStyle='#e9e6f2';x.font='italic 400 76px "Bodoni Moda",serif';x.fillText('Understand the Why.',GW/2,GH*.52);
-      x.fillStyle='#b9a6e3';x.font='600 34px Inter,sans-serif';sp(x,'MUSEUM GUIDE',GW/2,GH*.8,10,'center');
-      x.fillStyle='#8d8a93';x.font='500 30px Inter,sans-serif';sp(x,'TESTAMENTS.PRESS',GW/2,GH*.86,8,'center')});
+      x.textAlign='center';x.fillStyle='#e9e6f2';x.font='italic 400 95px "Bodoni Moda",serif';x.fillText('Understand the Why.',GW/2,GH*.52);
+      x.fillStyle='#b9a6e3';x.font='600 42px Inter,sans-serif';sp(x,'MUSEUM GUIDE',GW/2,GH*.8,10,'center');
+      x.fillStyle='#8d8a93';x.font='500 38px Inter,sans-serif';sp(x,'TESTAMENTS.PRESS',GW/2,GH*.86,8,'center')});
     /* 2  welcome + contents */
     P_.push(function(x){gPaper(x,0);gHead(x,0,2);gTitle(x,'WELCOME','Inside',380,0);
-      x.textAlign='left';x.fillStyle='#3b3832';x.font='italic 400 58px "Bodoni Moda",serif';
+      x.textAlign='left';x.fillStyle='#3b3832';x.font='italic 400 72px "Bodoni Moda",serif';
       x.fillText('Every person carries a story.',GM,560);x.fillText('Every chapter reveals a journey.',GM,636);
       var items=[['The Chapters','03'],['The Rooms','04'],['How to explore','05'],['Visit','06']];
       items.forEach(function(it,i){var y=860+i*150;x.fillStyle='rgba(17,17,20,.12)';x.fillRect(GM,y+42,GW-GM*2,2);
-        x.textAlign='left';x.fillStyle=INK;x.font='400 66px "Bodoni Moda",serif';x.fillText(it[0],GM,y);
-        x.textAlign='right';x.fillStyle=VIO;x.font='600 36px Inter,sans-serif';x.fillText(it[1],GW-GM,y)})});
+        x.textAlign='left';x.fillStyle=INK;x.font='400 82px "Bodoni Moda",serif';x.fillText(it[0],GM,y);
+        x.textAlign='right';x.fillStyle=VIO;x.font='600 45px Inter,sans-serif';x.fillText(it[1],GW-GM,y)})});
     /* 3  chapters */
     P_.push(function(x){gPaper(x,0);gHead(x,0,3);gTitle(x,'NOW SHOWING','The Chapters',380,0);
       CH.forEach(function(c,i){var y=600+i*300;x.textAlign='left';
-        x.fillStyle=MUTE;x.font='600 32px Inter,sans-serif';sp(x,'CHAPTER '+c.num,GM,y,6,'left');
-        x.textAlign='right';x.fillStyle=VIO;x.font='600 28px Inter,sans-serif';sp(x,(STATUS[c.status]||'').toUpperCase(),GW-GM,y,5,'right');
-        x.textAlign='left';x.fillStyle=INK;x.font='400 100px "Bodoni Moda",serif';x.fillText(c.title,GM,y+108);
-        x.fillStyle='#4a463f';x.font='italic 400 50px "Bodoni Moda",serif';x.fillText(who(c),GM,y+176);
+        x.fillStyle=MUTE;x.font='600 40px Inter,sans-serif';sp(x,'CHAPTER '+c.num,GM,y,6,'left');
+        x.textAlign='right';x.fillStyle=VIO;x.font='600 35px Inter,sans-serif';sp(x,(STATUS[c.status]||'').toUpperCase(),GW-GM,y,5,'right');
+        x.textAlign='left';x.fillStyle=INK;x.font='400 125px "Bodoni Moda",serif';x.fillText(c.title,GM,y+128);
+        x.fillStyle='#4a463f';x.font='italic 400 62px "Bodoni Moda",serif';x.fillText(who(c),GM,y+196);
         if(i<CH.length-1){x.fillStyle='rgba(17,17,20,.12)';x.fillRect(GM,y+230,GW-GM*2,2)}})});
     /* 4  rooms */
     P_.push(function(x){gPaper(x,0);gHead(x,0,4);gTitle(x,'THE BUILDING','The Rooms',380,0);
       var main=ROOMS.filter(function(r){return r.name&&!r.cor&&!r.chapter&&r.id!=='vestibule'}).map(function(r){return r.name}),
           ch=CH.map(function(c){return 'Chapter '+c.num+' · '+c.title});
-      function list(lbl,arr,y){x.textAlign='left';x.fillStyle=MUTE;x.font='600 30px Inter,sans-serif';sp(x,lbl,GM,y,6,'left');
-        arr.forEach(function(n,i){var yy=y+92+i*96;x.fillStyle=INK;x.font='400 60px "Bodoni Moda",serif';x.fillText(n,GM+40,yy);
-          x.fillStyle=VIO;x.beginPath();x.arc(GM+10,yy-18,7,0,7);x.fill()});return y+92+arr.length*96}
-      var y=list('GALLERIES',main,560);list('CHAPTER WINGS',ch,y+70)});
+      function list(lbl,arr,y){x.textAlign='left';x.fillStyle=MUTE;x.font='600 38px Inter,sans-serif';sp(x,lbl,GM,y,6,'left');
+        arr.forEach(function(n,i){var yy=y+88+i*90;x.fillStyle=INK;x.font='400 75px "Bodoni Moda",serif';x.fillText(n,GM+40,yy);
+          x.fillStyle=VIO;x.beginPath();x.arc(GM+10,yy-18,7,0,7);x.fill()});return y+88+arr.length*90}
+      var y=list('GALLERIES',main,540);list('CHAPTER WINGS',ch,y+50)});
     /* 5  how to explore (the real controls) */
     P_.push(function(x){gPaper(x,0);gHead(x,0,5);gTitle(x,'GETTING AROUND','How to explore',380,0);
       var rows=coarse?[['Joystick','Walk'],['Drag','Look around'],['Tap','Walk to a spot'],['Action button','Open, sit, read'],['Map','Every room'],['View','First or third person'],['Guide','Open this guide']]
                      :[['W A S D','Walk'],['Mouse','Look around'],['Shift','Walk faster'],['E','Open, sit, read'],['M','Map of every room'],['V','First or third person'],['G  ·  N','Guide  ·  turn the page']];
-      rows.forEach(function(r,i){var y=600+i*124;x.textAlign='left';x.fillStyle=INK;x.font='600 40px Inter,sans-serif';x.fillText(r[0],GM,y);
-        x.fillStyle='#4a463f';x.font='italic 400 52px "Bodoni Moda",serif';x.fillText(r[1],GM+430,y);
+      rows.forEach(function(r,i){var y=600+i*124;x.textAlign='left';x.fillStyle=INK;x.font='600 50px Inter,sans-serif';x.fillText(r[0],GM,y);
+        x.fillStyle='#4a463f';x.font='italic 400 65px "Bodoni Moda",serif';x.fillText(r[1],GM+(coarse?470:400),y);
         x.fillStyle='rgba(17,17,20,.1)';x.fillRect(GM,y+40,GW-GM*2,2)})});
     /* 6  visit */
     P_.push(function(x){gPaper(x,1);gHead(x,1,6);gTitle(x,'VISIT','Opening',380,1);
-      x.textAlign='left';x.fillStyle='#fff';x.font='400 96px "Bodoni Moda",serif';x.fillText(launchTxt,GM,640);
-      x.fillStyle='#b9a6e3';x.font='italic 400 54px "Bodoni Moda",serif';x.fillText(pre?days+(days===1?' day to go':' days to go'):'Now open',GM,730);
+      x.textAlign='left';x.fillStyle='#fff';x.font='400 120px "Bodoni Moda",serif';x.fillText(launchTxt,GM,640);
+      x.fillStyle='#b9a6e3';x.font='italic 400 68px "Bodoni Moda",serif';x.fillText(pre?days+(days===1?' day to go':' days to go'):'Now open',GM,730);
       x.fillStyle='rgba(255,255,255,.16)';x.fillRect(GM,860,GW-GM*2,2);
-      x.fillStyle='#d9d6df';x.font='500 44px Inter,sans-serif';x.fillText('testaments.press',GM,960);
-      x.textAlign='center';x.fillStyle='#fff';x.font='400 70px "Bodoni Moda",serif';sp(x,'EVERY CHAPTER',GW/2,GH*.78,10,'center');sp(x,'MATTERS.',GW/2,GH*.78+92,10,'center')});
+      x.fillStyle='#d9d6df';x.font='500 55px Inter,sans-serif';x.fillText('testaments.press',GM,960);
+      x.textAlign='center';x.fillStyle='#fff';x.font='400 88px "Bodoni Moda",serif';sp(x,'EVERY CHAPTER',GW/2,GH*.78,10,'center');sp(x,'MATTERS.',GW/2,GH*.78+92,10,'center')});
     var maxA=R.capabilities.getMaxAnisotropy();
     return P_.map(function(fn){var t=ctex(GW,GH,function(x){x.__fit=1;x.__plain=1;fn(x)});t.anisotropy=maxA;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t});
   }
@@ -158,5 +158,5 @@
     if(PL.flip>0){PL.flip=Math.min(1,PL.flip+dt*2.4);var fe=PL.flip<.5?2*PL.flip*PL.flip:1-Math.pow(-2*PL.flip+2,2)/2;PL.leaf.rotation.y=-.1*(1-fe)+(-Math.PI+.1)*fe;PL.leaf.position.z=.02*Math.sin(Math.PI*fe);if(PL.flip>=1){PL.flip=0;PL.leaf.visible=false;plSpread()}}
     /* phones: draw at full screen sharpness while the guide is held open */
     var sharp=coarse&&PL.gT>.6;if(sharp!==PL.sharp){PL.sharp=sharp;if(sharp)R.setPixelRatio(Math.min(window.devicePixelRatio||1,3));else quality();HOOKS.resize.forEach(function(f){f(innerWidth,innerHeight)})}
-    if(gd.visible){var e=1-Math.pow(1-PL.gT,3),asp=innerWidth/innerHeight,nar=asp<1;gd.position.set(0,-.66+.55*e,nar?-.7:-.56);gd.rotation.x=-.55+.49*e;gd.scale.setScalar(nar?1.12:.98)}
+    if(gd.visible){var e=1-Math.pow(1-PL.gT,3),asp=innerWidth/innerHeight,nar=asp<1;gd.position.set(0,-.66+(nar?.67:.55)*e,nar?-.7:-.56);gd.rotation.x=-.55+.49*e;gd.scale.setScalar(nar?1.36:.98)}
   });
