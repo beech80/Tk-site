@@ -2980,7 +2980,7 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
     if(!T.GLTFLoader)return;
     var ld=new T.GLTFLoader(),cache={},maxA=R.capabilities.getMaxAnisotropy(),low=lookTier()==='low';
     function get(id,cb){if(cache[id]){cache[id].push(cb);return}cache[id]=[cb];
-      ld.load('assets/models/'+id+'/'+id+'.gltf',function(g){var q=cache[id];cache[id]={done:g};q.forEach(function(f){f(g)})},undefined,function(e){console.warn('props: '+id,e)})}
+      ld.load('assets/models/'+id+'/'+id+'.json',function(g){var q=cache[id];cache[id]={done:g};q.forEach(function(f){f(g)})},undefined,function(e){console.warn('props: '+id,e)})}
     PROPS.forEach(function(p){
       get(p[0],function(g){
         var o=g.scene.clone(true);o.position.set(p[1],p[6]||0,p[2]);o.rotation.y=p[3];o.scale.setScalar(p[4]);
