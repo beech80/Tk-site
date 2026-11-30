@@ -3052,43 +3052,91 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
     g.traverse(function(o){if(o.isMesh)o.castShadow=false});g.visible=false;scene.add(g);PL.av=g;
   }
 
-  /* ---------- the guide (a folded printed booklet) ---------- */
+  /* ---------- the guide: a six-page printed booklet ---------- */
+  var GW=1240,GH=1640,GM=118,INK='#111114',IVORY='#f4f1ea',MUTE='#8b867d',VIO='#6E42A3';
+  function gHead(x,dark,n){x.textAlign='left';x.fillStyle=dark?'#8d8a93':MUTE;x.font='500 30px Inter,sans-serif';sp(x,'TESTAMENTS · MUSEUM GUIDE',GM,104,5,'left');
+    x.fillStyle=dark?'rgba(255,255,255,.16)':'rgba(17,17,20,.14)';x.fillRect(GM,130,GW-GM*2,2);
+    x.textAlign='center';x.fillStyle=dark?'#8d8a93':MUTE;x.font='500 30px Inter,sans-serif';x.fillText(String(n).padStart(2,'0'),GW/2,GH-82)}
+  function gTitle(x,k,t,y,dark){x.textAlign='left';x.fillStyle=VIO;x.fillRect(GM,y-118,64,4);
+    x.fillStyle=dark?'#b9a6e3':VIO;x.font='600 32px Inter,sans-serif';sp(x,k,GM,y-66,6,'left');
+    x.fillStyle=dark?'#fff':INK;x.font='400 112px "Bodoni Moda",serif';x.fillText(t,GM,y+50)}
+  function gPaper(x,dark){var g=x.createLinearGradient(0,0,GW,GH);
+    if(dark){g.addColorStop(0,'#141318');g.addColorStop(1,'#0b0b0e')}else{g.addColorStop(0,'#f7f4ee');g.addColorStop(1,'#efebe2')}
+    x.fillStyle=g;x.fillRect(0,0,GW,GH)}
   function plPages(){
-    var L=[];
-    L.push(function(x,w,h){x.fillStyle='#0b0b0d';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.textAlign='center';
-      x.font='500 120px "Bodoni Moda",serif';sp(x,'TESTAMENTS',w/2,h*.3,18,'center');
-      x.textAlign='center';x.font='italic 400 70px "Bodoni Moda",serif';x.fillText('Understand the Why.',w/2,h*.42);
-      x.fillStyle='#6E42A3';x.fillRect(w/2-60,h*.5,120,4);
-      x.fillStyle='#d8d4ce';x.font='500 40px Inter,sans-serif';sp(x,'MUSEUM GUIDE',w/2,h*.6,10,'center');
-      x.font='400 38px Inter,sans-serif';x.fillStyle='#a9a6a0';sp(x,'EVERY CHAPTER MATTERS.',w/2,h*.88,6,'center')});
-    L.push(function(x,w,h){x.fillStyle='#f5f3ef';x.fillRect(0,0,w,h);x.fillStyle='#0b0b0d';x.textAlign='left';
-      x.font='500 44px Inter,sans-serif';sp(x,'THE CHAPTERS',90,150,8,'left');x.fillStyle='#6E42A3';x.fillRect(90,180,90,4);
-      CH.forEach(function(c,i){var y=330+i*300;x.fillStyle='#8a867f';x.font='500 36px Inter,sans-serif';sp(x,'CHAPTER '+c.num,90,y,6,'left');
-        x.textAlign='left';x.fillStyle='#0b0b0d';x.font='400 104px "Bodoni Moda",serif';x.fillText(c.title,90,y+110);
-        x.font='italic 400 52px "Bodoni Moda",serif';x.fillStyle='#3a3833';x.fillText(who(c)+' · '+(STATUS[c.status]||''),90,y+180)})});
-    L.push(function(x,w,h){x.fillStyle='#f5f3ef';x.fillRect(0,0,w,h);x.fillStyle='#0b0b0d';x.textAlign='left';
-      x.font='500 44px Inter,sans-serif';sp(x,'THE ROOMS',90,150,8,'left');x.fillStyle='#6E42A3';x.fillRect(90,180,90,4);
-      var names=ROOMS.filter(function(r){return r.name&&!r.cor&&!(r.chapter&&r.part!=='intro')}).map(function(r){return r.name});
-      x.textAlign='left';x.font='400 76px "Bodoni Moda",serif';names.forEach(function(n,i){x.fillStyle='#0b0b0d';x.fillText(n,90,320+i*136);x.fillStyle='#d9d5ce';x.fillRect(90,352+i*136,w-180,2)})});
-    L.push(function(x,w,h){x.fillStyle='#0b0b0d';x.fillRect(0,0,w,h);x.textAlign='center';x.fillStyle='#d8d4ce';
-      x.font='500 40px Inter,sans-serif';sp(x,'VISIT',w/2,240,10,'center');x.fillStyle='#fff';x.textAlign='center';
-      x.font='400 96px "Bodoni Moda",serif';x.fillText(launchTxt,w/2,h*.36);
-      x.font='italic 400 56px "Bodoni Moda",serif';x.fillStyle='#cfc9ee';x.fillText(pre?'Opening day':'Now open',w/2,h*.44);
-      x.textAlign='center';x.fillStyle='#a9a6a0';x.font='400 52px Inter,sans-serif';x.fillText('testaments.press',w/2,h*.62);
-      x.fillStyle='#6E42A3';x.fillRect(w/2-60,h*.7,120,4)});
-    return L.map(function(fn){return ctex(1200,1600,function(x){fn(x,1200,1600)})});
+    var P_=[];
+    /* 1  cover */
+    P_.push(function(x){gPaper(x,1);x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;x.strokeRect(64,64,GW-128,GH-128);
+      x.textAlign='center';x.fillStyle='#fff';x.font='500 132px "Bodoni Moda",serif';sp(x,'TESTAMENTS',GW/2,GH*.38,20,'center');
+      x.fillStyle=VIO;x.fillRect(GW/2-50,GH*.43,100,4);
+      x.textAlign='center';x.fillStyle='#e9e6f2';x.font='italic 400 76px "Bodoni Moda",serif';x.fillText('Understand the Why.',GW/2,GH*.52);
+      x.fillStyle='#b9a6e3';x.font='600 34px Inter,sans-serif';sp(x,'MUSEUM GUIDE',GW/2,GH*.8,10,'center');
+      x.fillStyle='#8d8a93';x.font='500 30px Inter,sans-serif';sp(x,'TESTAMENTS.PRESS',GW/2,GH*.86,8,'center')});
+    /* 2  welcome + contents */
+    P_.push(function(x){gPaper(x,0);gHead(x,0,2);gTitle(x,'WELCOME','Inside',380,0);
+      x.textAlign='left';x.fillStyle='#3b3832';x.font='italic 400 58px "Bodoni Moda",serif';
+      x.fillText('Every person carries a story.',GM,560);x.fillText('Every chapter reveals a journey.',GM,636);
+      var items=[['The Chapters','03'],['The Rooms','04'],['How to explore','05'],['Visit','06']];
+      items.forEach(function(it,i){var y=860+i*150;x.fillStyle='rgba(17,17,20,.12)';x.fillRect(GM,y+42,GW-GM*2,2);
+        x.textAlign='left';x.fillStyle=INK;x.font='400 66px "Bodoni Moda",serif';x.fillText(it[0],GM,y);
+        x.textAlign='right';x.fillStyle=VIO;x.font='600 36px Inter,sans-serif';x.fillText(it[1],GW-GM,y)})});
+    /* 3  chapters */
+    P_.push(function(x){gPaper(x,0);gHead(x,0,3);gTitle(x,'NOW SHOWING','The Chapters',380,0);
+      CH.forEach(function(c,i){var y=600+i*300;x.textAlign='left';
+        x.fillStyle=MUTE;x.font='600 32px Inter,sans-serif';sp(x,'CHAPTER '+c.num,GM,y,6,'left');
+        x.textAlign='right';x.fillStyle=VIO;x.font='600 28px Inter,sans-serif';sp(x,(STATUS[c.status]||'').toUpperCase(),GW-GM,y,5,'right');
+        x.textAlign='left';x.fillStyle=INK;x.font='400 100px "Bodoni Moda",serif';x.fillText(c.title,GM,y+108);
+        x.fillStyle='#4a463f';x.font='italic 400 50px "Bodoni Moda",serif';x.fillText(who(c),GM,y+176);
+        if(i<CH.length-1){x.fillStyle='rgba(17,17,20,.12)';x.fillRect(GM,y+230,GW-GM*2,2)}})});
+    /* 4  rooms */
+    P_.push(function(x){gPaper(x,0);gHead(x,0,4);gTitle(x,'THE BUILDING','The Rooms',380,0);
+      var main=ROOMS.filter(function(r){return r.name&&!r.cor&&!r.chapter&&r.id!=='vestibule'}).map(function(r){return r.name}),
+          ch=CH.map(function(c){return 'Chapter '+c.num+' · '+c.title});
+      function list(lbl,arr,y){x.textAlign='left';x.fillStyle=MUTE;x.font='600 30px Inter,sans-serif';sp(x,lbl,GM,y,6,'left');
+        arr.forEach(function(n,i){var yy=y+92+i*96;x.fillStyle=INK;x.font='400 60px "Bodoni Moda",serif';x.fillText(n,GM+40,yy);
+          x.fillStyle=VIO;x.beginPath();x.arc(GM+10,yy-18,7,0,7);x.fill()});return y+92+arr.length*96}
+      var y=list('GALLERIES',main,560);list('CHAPTER WINGS',ch,y+70)});
+    /* 5  how to explore (the real controls) */
+    P_.push(function(x){gPaper(x,0);gHead(x,0,5);gTitle(x,'GETTING AROUND','How to explore',380,0);
+      var rows=coarse?[['Joystick','Walk'],['Drag','Look around'],['Tap','Walk to a spot'],['Action button','Open, sit, read'],['Map','Every room'],['View','First or third person'],['Guide','Open this guide']]
+                     :[['W A S D','Walk'],['Mouse','Look around'],['Shift','Walk faster'],['E','Open, sit, read'],['M','Map of every room'],['V','First or third person'],['G  ·  N','Guide  ·  turn the page']];
+      rows.forEach(function(r,i){var y=600+i*124;x.textAlign='left';x.fillStyle=INK;x.font='600 40px Inter,sans-serif';x.fillText(r[0],GM,y);
+        x.fillStyle='#4a463f';x.font='italic 400 52px "Bodoni Moda",serif';x.fillText(r[1],GM+430,y);
+        x.fillStyle='rgba(17,17,20,.1)';x.fillRect(GM,y+40,GW-GM*2,2)})});
+    /* 6  visit */
+    P_.push(function(x){gPaper(x,1);gHead(x,1,6);gTitle(x,'VISIT','Opening',380,1);
+      x.textAlign='left';x.fillStyle='#fff';x.font='400 96px "Bodoni Moda",serif';x.fillText(launchTxt,GM,640);
+      x.fillStyle='#b9a6e3';x.font='italic 400 54px "Bodoni Moda",serif';x.fillText(pre?days+(days===1?' day to go':' days to go'):'Now open',GM,730);
+      x.fillStyle='rgba(255,255,255,.16)';x.fillRect(GM,860,GW-GM*2,2);
+      x.fillStyle='#d9d6df';x.font='500 44px Inter,sans-serif';x.fillText('testaments.press',GM,960);
+      x.textAlign='center';x.fillStyle='#fff';x.font='400 70px "Bodoni Moda",serif';sp(x,'EVERY CHAPTER',GW/2,GH*.78,10,'center');sp(x,'MATTERS.',GW/2,GH*.78+92,10,'center')});
+    var maxA=R.capabilities.getMaxAnisotropy();
+    return P_.map(function(fn){var t=ctex(GW,GH,function(x){x.__fit=1;fn(x)});t.anisotropy=maxA;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t});
   }
   function plGuide(){
-    PL.pages=plPages();var g=new T.Group(),W=.21,H=.28;
-    var back=new T.Mesh(new T.BoxGeometry(W*2+.01,H+.01,.004),new T.MeshBasicMaterial({color:0x0b0b0d}));back.position.z=-.003;g.add(back);
-    PL.pl=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:PL.pages[0],toneMapped:false}));PL.pl.position.x=-W/2;PL.pl.rotation.y=.09;g.add(PL.pl);
-    PL.pr=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:PL.pages[1],toneMapped:false}));PL.pr.position.x=W/2;PL.pr.rotation.y=-.09;g.add(PL.pr);
-    g.traverse(function(o){if(o.material){o.material.depthTest=false;o.material.fog=false;o.renderOrder=999}});
-    g.visible=false;cam.add(g);if(!cam.parent)scene.add(cam);PL.guide=g;
+    PL.pages=plPages();var g=new T.Group(),W=.2,H=W*GH/GW;PL.gw=W;
+    function mat(t){return new T.MeshBasicMaterial({map:t,toneMapped:false,fog:false,depthTest:false,transparent:true})}
+    /* cover board + soft shadow under the booklet */
+    var sh=new T.Mesh(new T.PlaneGeometry(W*2.5,H*1.3),new T.MeshBasicMaterial({map:GLOW,color:0x000000,transparent:true,opacity:.55,depthTest:false,fog:false}));sh.position.set(0,-.012,-.012);g.add(sh);
+    var board=new T.Mesh(new T.PlaneGeometry(W*2+.012,H+.012),new T.MeshBasicMaterial({color:0x0c0c0f,depthTest:false,fog:false}));board.position.z=-.006;g.add(board);
+    /* pages tilt gently toward the spine like an open book */
+    function page(side){var piv=new T.Group();piv.rotation.y=side*-.1;var m=new T.Mesh(new T.PlaneGeometry(W,H),mat(null));m.position.x=side*W/2;piv.add(m);g.add(piv);return m}
+    PL.pl=page(-1);PL.pr=page(1);
+    /* gutter shading along the fold */
+    var gut=ctex(256,8,function(x){var gr=x.createLinearGradient(0,0,256,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.42,'rgba(0,0,0,.22)');gr.addColorStop(.5,'rgba(0,0,0,.38)');gr.addColorStop(.58,'rgba(0,0,0,.22)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,256,8)});
+    var gm=new T.Mesh(new T.PlaneGeometry(W*.34,H),new T.MeshBasicMaterial({map:gut,transparent:true,depthTest:false,fog:false}));gm.position.z=.002;g.add(gm);
+    /* the turning leaf: front = old right page, back = new left page */
+    var leaf=new T.Group();g.add(leaf);PL.leaf=leaf;
+    PL.lf=new T.Mesh(new T.PlaneGeometry(W,H),mat(null));PL.lf.position.x=W/2;PL.lf.position.z=.004;leaf.add(PL.lf);
+    PL.lb=new T.Mesh(new T.PlaneGeometry(W,H),mat(null));PL.lb.position.x=W/2;PL.lb.rotation.y=Math.PI;PL.lb.position.z=.004;leaf.add(PL.lb);leaf.visible=false;
+    var ro=0;g.traverse(function(o){if(o.isMesh)o.renderOrder=990+(ro++)});PL.lf.renderOrder=PL.lb.renderOrder=1200;gm.renderOrder=1100;
+    g.visible=false;cam.add(g);if(!cam.parent)scene.add(cam);PL.guide=g;PL.flip=0;plSpread();
   }
   function plSpread(){var n=PL.pages.length,a=(PL.page*2)%n;PL.pl.material.map=PL.pages[a];PL.pr.material.map=PL.pages[(a+1)%n];PL.pl.material.needsUpdate=PL.pr.material.needsUpdate=true}
-  function plGuideToggle(){PL.gOpen=!PL.gOpen;if(PL.gOpen&&PL.third)plView()}
-  function plTurn(){if(!PL.gOpen)return;PL.page=(PL.page+1)%Math.ceil(PL.pages.length/2);plSpread();audClick()}
+  function plGuideToggle(){PL.gOpen=!PL.gOpen;if(PL.gOpen&&PL.third)plView();if(PL.gOpen&&!PL.hinted){PL.hinted=1;toast(coarse?'Tap the guide to turn the page.':'Press N or click to turn the page. G closes the guide.')}}
+  function plTurn(){if(!PL.gOpen||PL.flip>0)return;var n=PL.pages.length,spreads=n/2,a=(PL.page*2)%n,next=(PL.page+1)%spreads,b=next*2;
+    PL.lf.material.map=PL.pages[a+1];PL.lb.material.map=PL.pages[b];PL.lf.material.needsUpdate=PL.lb.material.needsUpdate=true;
+    PL.pr.material.map=PL.pages[b+1];PL.pr.material.needsUpdate=true;PL.page=next;PL.flip=S.reduced?.999:.001;PL.leaf.visible=true;audClick()}
   function plView(){PL.third=!PL.third;if(PL.third)PL.gOpen=false;var b=$('bView');if(b)b.setAttribute('aria-pressed',String(PL.third))}
 
   /* ---------- HUD chips + keys ---------- */
@@ -3126,7 +3174,8 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
     if(PL.tp>.01)cam.rotation.x=P.pitch-(.2+.35*(1-k2))*PL.tp;
     /* the guide rises from below the frame */
     PL.gT+=((PL.gOpen&&play?1:0)-PL.gT)*Math.min(1,dt*(S.reduced?20:7));var gd=PL.guide;gd.visible=PL.gT>.01;
-    if(gd.visible){var e=1-Math.pow(1-PL.gT,3),asp=innerWidth/innerHeight,nar=asp<1;gd.position.set(0,-.66+.47*e,nar?-.7:-.56);gd.rotation.x=-.55+.4*e;gd.scale.setScalar(nar?1.1:.82)}
+    if(PL.flip>0){PL.flip=Math.min(1,PL.flip+dt*2.4);var fe=PL.flip<.5?2*PL.flip*PL.flip:1-Math.pow(-2*PL.flip+2,2)/2;PL.leaf.rotation.y=-.1*(1-fe)+(-Math.PI+.1)*fe;PL.leaf.position.z=.02*Math.sin(Math.PI*fe);if(PL.flip>=1){PL.flip=0;PL.leaf.visible=false;plSpread()}}
+    if(gd.visible){var e=1-Math.pow(1-PL.gT,3),asp=innerWidth/innerHeight,nar=asp<1;gd.position.set(0,-.66+.55*e,nar?-.7:-.56);gd.rotation.x=-.55+.49*e;gd.scale.setScalar(nar?1.12:.98)}
   });
 
 /* ---- 90-input.js ---- */
