@@ -14,20 +14,26 @@
     if(s.cin){P.x=s.x;P.z=-46.5;P.yaw=0}else{P.x=s.x-Math.sin(s.yaw)*.95;P.z=s.z-Math.cos(s.yaw)*.95}if(s.c)setTimeout(function(){s.c.off=false},400)}
   /* benches: sit at the spot nearest you, facing away from the bench on your side (or a fixed way, e.g. the screen) */
   function plBench(b){var cx=(b.x1+b.x2)/2,cz=(b.z1+b.z2)/2,alongX=(b.x2-b.x1)>=(b.z2-b.z1),len=alongX?b.x2-b.x1:b.z2-b.z1;
-    addInter(cx,cz,null,len/2+1.3,'Sit','Sit on the bench',function(){if(PL.seat){plStand();return}
+    var bo=addInter(cx,cz,null,len/2+1.3,'Sit','Sit on the bench',function(){if(PL.seat){plStand();return}
       var x,z,yaw;if(alongX){x=Math.max(b.x1+.35,Math.min(b.x2-.35,P.x));var sd=b.face!=null?0:(P.z>cz?1:-1);z=cz+sd*.08;yaw=b.face!=null?b.face:(sd>0?0:Math.PI)}
       else{z=Math.max(b.z1+.35,Math.min(b.z2-.35,P.z));var sx=P.x>cx?1:-1;x=cx+sx*.08;yaw=b.face!=null?b.face:(sx>0?-Math.PI/2:Math.PI/2)}
       /* yaw 0 looks toward -z; to face +z we turn around */
       if(b.face==null&&alongX)yaw=sd>0?Math.PI:0;
-      plSeat({x:x,z:z,yaw:yaw,h:b.h||0})})}
+      plSeat({x:x,z:z,yaw:yaw,h:b.h||0})});
+    bo.ap=alongX?[cx,cz+(b.z2-b.z1)/2+.6,0]:[cx+(b.x2-b.x1)/2+.6,cz,Math.PI/2]}
   HOOKS.afterBuild.push(function(){
     PROPS.forEach(function(p){if(!PL_SEATS[p[0]])return;
-      var o=addInter(p[1],p[2],null,1.9,'Sit','Sit down',function(){if(PL.seat)plStand();else plSit(p)});p.inter=o});
+      var o=addInter(p[1],p[2],null,1.9,'Sit','Sit down',function(){if(PL.seat)plStand();else plSit(p)});p.inter=o;o.ap=[p[1]+Math.sin(p[3])*1.1,p[2]+Math.cos(p[3])*1.1,p[3]]});
     var B=[];scene.updateMatrixWorld(true);
     scene.traverse(function(o){if(o.isMesh&&o.material===MAT.bench){var bb=new T.Box3().setFromObject(o);if(bb.max.y<.7)B.push({x1:bb.min.x,x2:bb.max.x,z1:bb.min.z,z2:bb.max.z})}});
     [-1,1].forEach(function(s){B.push({x1:s*7.8-.35,x2:s*7.8+.35,z1:-21.5,z2:-18.5});[17,25].forEach(function(z){B.push({x1:s*12.6-.3,x2:s*12.6+.3,z1:z-1.2,z2:z+1.2})})});
     addInter(-17.25,-46.3,null,1.25,'Sit','Take a seat in the cinema',function(){if(PL.seat){plStand();return}plSeat({x:Math.max(-20.5,Math.min(-14,P.x)),z:-50.4,yaw:0,h:.2,cin:1})});
     B.forEach(plBench);
+    /* single chairs: the reading-table chairs and the Process installation chairs (front = local +z) */
+    var CHS=[];[-1,1].forEach(function(sd){[-.8,.8].forEach(function(dz){CHS.push({x:-21.2+sd*.995,z:-42.9+dz,ry:sd>0?-Math.PI/2:Math.PI/2})})});
+    scene.traverse(function(o){var g=o.geometry&&o.geometry.parameters;if(o.isMesh&&g&&g.width===.45&&g.height===.06&&g.depth===.43&&o.parent&&o.parent!==scene){var v=new T.Vector3();o.parent.getWorldPosition(v);CHS.push({x:v.x,z:v.z,ry:o.parent.rotation.y})}});
+    CHS.forEach(function(c){var fx=Math.sin(c.ry),fz=Math.cos(c.ry),o=addInter(c.x,c.z,null,1.5,'Sit','Sit down',function(){if(PL.seat){plStand();return}plSeat({x:c.x,z:c.z,yaw:c.ry+Math.PI,h:0})});
+      o.ap=[c.x+fx*.9,c.z+fz*.9,Math.atan2(fx,fz)]});
     PL.standI=addInter(0,0,null,3,'Stand','Stand up',function(){plStand()});PL.standI.off=true;
   });
 

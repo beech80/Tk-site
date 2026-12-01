@@ -1,6 +1,6 @@
   /* ===== coffee: order at the cart, carry it, sip it =====
      No payment: the site takes no money, so ordering is free and no prices are shown. */
-  var COF={has:false,kind:'',sips:0,max:6,cup:null,steam:[],sipT:0,t:0,cart:{x:-8.15,z:-43.6}};
+  var COF={has:false,kind:'',sips:0,max:6,cup:null,steam:[],sipT:0,t:0,cart:{x:-8.15,z:-40.1}};
   var COF_MENU=[['Espresso','Short and strong'],['Americano','Espresso and hot water'],['Latte','Espresso and steamed milk'],['Cappuccino','Espresso, milk and foam'],['Hot chocolate','Rich and warm'],['Tea','Black tea, steeped']];
   function cofCup(){
     var g=new T.Group(),paper=new T.MeshStandardMaterial({color:0xf2eee6,roughness:.7}),sleeve=new T.MeshStandardMaterial({color:0x6E42A3,roughness:.6}),lid=new T.MeshStandardMaterial({color:0x1b1a1f,roughness:.45});
@@ -25,7 +25,7 @@
   function cofChip(){var b=$('bSip');if(b)b.hidden=!COF.has}
   HOOKS.afterBuild.push(function(){
     COF.cup=cofCup();cam.add(COF.cup);if(!cam.parent)scene.add(cam);
-    addInter(COF.cart.x,COF.cart.z,null,2.6,'Order','Order a coffee',cofOpen);
+    addInter(COF.cart.x,COF.cart.z,null,3.6,'Order','Order a coffee',cofOpen);
     var b=document.createElement('button');b.className='chip';b.id='bSip';b.type='button';b.textContent='Sip';b.title='Take a sip (C)';b.hidden=true;
     b.addEventListener('click',function(){cofSip();canvas.focus({preventScroll:true})});
     if(coarse)$('hud').appendChild(b);else{var tb=document.querySelector('.tbtns');tb.insertBefore(b,tb.firstChild)}

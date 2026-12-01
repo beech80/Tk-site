@@ -23,7 +23,7 @@
     ['side_table_01',-18.9,-39.4,0,1,.32],
     ['book_encyclopedia_set_01',-21.6,-42.9,1.571,1.1,0,.79],
     /* Reading room: a coffee cart along the east wall */
-    ['CoffeeCart_01',-8.15,-43.6,-Math.PI/2,1,1.1],
+    ['CoffeeCart_01',-8.15,-40.1,-Math.PI/2,1,1.1],
     /* more greenery */
     ['potted_plant_02',-19.2,-7.2,0,3.4,.85],
     ['potted_plant_02',38.8,-7.2,0,3.4,.85],
