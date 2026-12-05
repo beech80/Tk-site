@@ -6,7 +6,8 @@ var SITE = {
   launchDate: '2027-01-03',
   photosOnWalls: false,        // true shows the photographs below anywhere in the museum (walls, chapters, magazine preview)
   contactEmail: null,           // e.g. 'hello@testaments.press' once it exists
-  forms: { contact: null, newsletter: null }   // POST endpoints; null = not connected yet
+  forms: { contact: 'https://formsubmit.co/ajax/beechhouseprod@gmail.com', newsletter: 'https://formsubmit.co/ajax/beechhouseprod@gmail.com' },   // messages and sign-ups are emailed through FormSubmit
+  instagram: 'https://www.instagram.com/testamentsmagazine/'
 };
 var PHOTOS = [
   {id:'wall-upward',     w:2000,h:1333, alt:'A person in a green beanie and glasses stands against a textured wall, looking up into warm light.', chapter:null},

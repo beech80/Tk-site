@@ -105,7 +105,7 @@
     $('ovIn').querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('click',function(){openInfo(b.dataset.t)})});bindForms();
   }
   function openContact(){
-    openOv('contact','<span class="lbl kick">Contact</span><h2>Start a conversation.</h2>'+(SITE.contactEmail?'<p class="muted" style="margin-bottom:18px">Or write to <span style="user-select:all;color:#fff">'+esc(SITE.contactEmail)+'</span></p>':'')+
+    openOv('contact','<span class="lbl kick">Contact</span><h2>Start a conversation.</h2>'+(SITE.contactEmail?'<p class="muted" style="margin-bottom:18px">Or write to <span style="user-select:all;color:#fff">'+esc(SITE.contactEmail)+'</span></p>':'')+(SITE.instagram?'<p class="muted" style="margin-bottom:18px">Follow along on <a href="'+esc(SITE.instagram)+'" target="_blank" rel="noopener" style="color:#fff">Instagram · @testamentsmagazine</a></p>':'')+
       '<form class="js-form" novalidate><div class="form"><div class="f full"><label for="cT">Subject</label><select id="cT" name="topic" required><option value="">Choose a subject</option><option>General inquiries</option><option>Retail partnerships</option><option>Press and media</option><option>Collaborations</option><option>Order support</option></select><span class="err"></span></div>'+
       '<div class="f"><label for="cN">Name</label><input id="cN" name="name" autocomplete="name" required><span class="err"></span></div><div class="f"><label for="cE">Email</label><input id="cE" name="email" type="email" autocomplete="email" required><span class="err"></span></div>'+
       '<div class="f full"><label for="cM">Message</label><textarea id="cM" name="message" maxlength="3000" required></textarea><span class="err"></span></div>'+
@@ -118,7 +118,7 @@
     if(form.company&&form.company.value){msg.className='msg ok';msg.textContent='Thank you.';return}
     var url=SITE.forms[kind];
     if(!url){msg.className='msg err';msg.textContent=(kind==='newsletter'?'Sign-up':'This form')+' isn’t connected yet, so nothing was sent.'+(pre?' It opens with the launch on '+launchTxt+'.':'');return}
-    var fd=new FormData(form);fd.delete('company');msg.className='msg';msg.textContent='Sending…';
+    var fd=new FormData(form);fd.delete('company');fd.append('_subject',kind==='newsletter'?'TESTAMENTS · New newsletter sign-up':'TESTAMENTS · '+(fd.get('topic')||'New message'));fd.append('_template','table');fd.append('_captcha','false');msg.className='msg';msg.textContent='Sending…';
     fetch(url,{method:'POST',body:fd,headers:{Accept:'application/json'}}).then(function(r){if(!r.ok)throw 0;msg.className='msg ok';msg.textContent=done;form.reset()}).catch(function(){msg.className='msg err';msg.textContent='That didn’t go through. Please check your connection and try again.'});
   }
   function bindForms(){
@@ -131,7 +131,7 @@
     $('ovIn').querySelectorAll('.js-news').forEach(function(form){form.addEventListener('submit',function(e){e.preventDefault();var msg=form.querySelector('.msg');
       if(!EMAIL.test(form.email.value.trim())){msg.className='msg err';msg.textContent='Enter an email address like name@example.com.';form.email.focus();return}
       if(!form.consent.checked){msg.className='msg err';msg.textContent='Please tick the box to agree to receive the newsletter.';form.consent.focus();return}
-      send('newsletter',form,msg,'Thank you. Please check your inbox to confirm.')})});
+      send('newsletter',form,msg,'Thank you. You’re on the list for launch news.')})});
   }
   function mapName(r){if(r.short)return r.short;var pp=String(r.name||'').split(' · ');if(r.c)return pp.length>2?pp.slice(2).join(' · '):(/coming soon/i.test(r.c.title)?'Chapter '+r.c.num:r.c.title);var m={library:'Reading Room',about:'About',shop:'Shop',process:'The Process',lobby:'Central Lobby'};return m[r.id]||String(r.name||'').split(' · ').pop()}
   function openMap(){
@@ -159,7 +159,7 @@
   function dot(){var d=document.getElementById('mapDot');if(d)d.setAttribute('transform','translate('+P.x.toFixed(2)+' '+P.z.toFixed(2)+') rotate('+(-P.yaw*180/Math.PI).toFixed(1)+')');var h=document.getElementById('mapHere');if(h){var f=+h.getAttribute('font-size');h.setAttribute('x',P.x.toFixed(2));h.setAttribute('y',(P.z-f*2.3).toFixed(2))}}
   function openMenu(){
     var sw=function(id,lab){return '<label for="'+id+'">'+lab+'</label><span class="sw"><input type="checkbox" id="'+id+'"></span>'};
-    openOv('menu','<span class="lbl kick">Paused</span><h2>Menu</h2><div class="menu"><button class="btn solid" type="button" data-m="resume">Resume</button><button type="button" data-m="map">Gallery map</button><button type="button" data-m="lobby">Return to the lobby</button><button type="button" data-m="entrance">Back to the entrance</button><button type="button" data-m="info">Visitor information</button><button type="button" data-m="contact">Contact</button><button type="button" data-m="film">Watch the film again</button><button type="button" data-m="help">How to move</button></div>'+
+    openOv('menu','<span class="lbl kick">Paused</span><h2>Menu</h2><div class="menu"><button class="btn solid" type="button" data-m="resume">Resume</button><button type="button" data-m="map">Gallery map</button><button type="button" data-m="lobby">Return to the lobby</button><button type="button" data-m="entrance">Back to the entrance</button>'+(SITE.instagram?'<a class="menuLink" href="'+esc(SITE.instagram)+'" target="_blank" rel="noopener">Instagram · @testamentsmagazine</a>':'')+'<button type="button" data-m="info">Visitor information</button><button type="button" data-m="contact">Contact</button><button type="button" data-m="film">Watch the film again</button><button type="button" data-m="help">How to move</button></div>'+
       '<p class="h3">Settings</p><div class="set"><label for="sSens">Look sensitivity<output id="oSens"></output></label><input type="range" id="sSens" min="0.3" max="2.5" step="0.1"><label for="sSpeed">Walking speed<output id="oSpeed"></output></label><input type="range" id="sSpeed" min="0.5" max="1.8" step="0.1">'+sw('sInv','Invert look up and down')+sw('sSmooth','Smooth camera')+sw('sBob','Walking motion')+'<label for="sQual">Graphics quality</label><select id="sQual"><option value="auto">Automatic</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>'+sw('sRed','Reduced motion')+sw('sSkip','Skip the entrance')+'</div>','narrow');
     var ou=function(){$('oSens').textContent=(+S.sens).toFixed(1)+'×';$('oSpeed').textContent=(+S.speed).toFixed(1)+'×'};
     $('sSens').value=S.sens;$('sSpeed').value=S.speed;$('sQual').value=S.quality;$('sRed').checked=S.reduced;$('sSkip').checked=S.skipIntro;$('sInv').checked=!!S.invertY;$('sSmooth').checked=S.smooth!==false;$('sBob').checked=S.bob!==false;ou();
