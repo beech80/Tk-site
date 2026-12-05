@@ -25,7 +25,7 @@
       libB(ease,.92,1.2,.04,x,1.66,pz-.12,0,-.14);libB(ease,.92,.04,.12,x,1.07,pz+.02);
       var cv=plane(.88,1.15,coverTex(c,i%2===1),true);cv.position.set(x,1.67,pz-.093);cv.rotation.x=-.14;scene.add(cv);
       var ha=glow(2.2,2.6,0xfff1dc,.16);ha.position.set(x,1.7,pz-.2);scene.add(ha);
-      var pl=libSign(1.17,.9,function(t,W,H){t.fillStyle='#0b0b0c';t.fillRect(0,0,W,H);t.fillStyle='#d4d0c9';t.font='600 '+Math.round(H*.075)+'px Inter';sp(t,'CHAPTER '+c.num,W/2,H*.15,Math.round(H*.022));
+      var pl=libSign(1.17,.9,function(t,W,H){t.fillStyle='#0b0b0c';t.fillRect(0,0,W,H);t.fillStyle='#d4d0c9';t.font='600 '+Math.round(H*.075)+'px Inter';sp(t,chLab(c).toUpperCase(),W/2,H*.15,Math.round(H*.022));
         t.fillStyle='#f8f5ef';t.font='400 '+Math.round(H*.17)+'px "Bodoni Moda"';sp(t,c.title.toUpperCase(),W/2,H*.35,Math.round(H*.015));
         t.fillStyle='#c9c6bf';t.font='italic 400 '+Math.round(H*.08)+'px "Bodoni Moda"';t.textAlign='center';t.fillText(who(c),W/2,H*.48);
         t.fillStyle='#b49be0';t.fillRect(W/2-30,H*.55,60,4);

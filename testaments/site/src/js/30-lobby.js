@@ -174,7 +174,7 @@
     portal('w',-13,4,DH,'ROOM','ABOUT');portal('e',-13,4,DH,'ROOM','PROCESS');portal('n',-11,4,DH,'READING ROOM','LIBRARY');portal('n',11,4,DH,'THE MUSEUM','SHOP');
     ['flourish','becoming','freedom'].forEach(function(s){var c=chap(s),pos=s==='flourish'?['w',-27]:s==='freedom'?['e',-27]:['n',0];
       if(!c){portal(pos[0],pos[1],4,DH);return}
-      portal(pos[0],pos[1],4,DH,'CHAPTER '+c.num,c.title.toUpperCase());
+      portal(pos[0],pos[1],4,DH,chLab(c).toUpperCase(),c.title.toUpperCase());
       var dp=onWall(L,pos[0],pos[1]);glowB.quad(pos[0]==='n'?4.6:2.2,pos[0]==='n'?2.2:4.6,dp.x+NV[dp.n][0]*.6,.02,dp.z+NV[dp.n][1]*.6,-Math.PI/2,0,archCol(PUR,.45))});
     portal('s',0,6,5.2);
 

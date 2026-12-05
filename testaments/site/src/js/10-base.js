@@ -3,6 +3,9 @@
   function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   var coarse=window.matchMedia('(pointer: coarse)').matches;
   var CH=CHAPTERS.filter(function(c){return c.status!=='draft'});
+  function chLab(c){return c&&SITE.chapterLabels!==false?chLab(c):''}
+  function chNum(c){return c&&SITE.chapterLabels!==false?c.num:''}
+  function chJoin(c){var l=chLab(c);return l?l+' · '+c.title:c.title}
   function chap(s){return CH.filter(function(c){return c.slug===s})[0]}
   function who(c){return c?(c.subjects.length?c.subjects.join(' & '):(c.subjectsNote||'')):''}
   function photo(id){return PHOTOS.filter(function(p){return p.id===id})[0]}

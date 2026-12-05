@@ -5,7 +5,7 @@
   var ORB={x:9.6,z:-28.4,y:1.55,m:null,halo:null,t:0,busy:false,log:[],sample:undefined};
   function orbUse(){try{return (window.claude&&typeof window.claude.use==='function')?window.claude.use('sample'):Promise.resolve(null)}catch(e){return Promise.resolve(null)}}
   function orbFacts(){
-    var ch=CH.map(function(c){return 'Chapter '+c.num+' "'+c.title+'": '+(who(c)||'subjects to be confirmed')+'. Status: '+(STATUS[c.status]||c.status)+'. '+(c.progress||'')}).join('\n');
+    var ch=CH.map(function(c){return chLab(c)+' "'+c.title+'": '+(who(c)||'subjects to be confirmed')+'. Status: '+(STATUS[c.status]||c.status)+'. '+(c.progress||'')}).join('\n');
     return [
       'TESTAMENTS is a magazine (testaments.press). Tagline: "Understand the Why." Secondary line: "Every Chapter Matters." Founder: Matthew Beecher.',
       'Launch date: '+launchTxt+'.',

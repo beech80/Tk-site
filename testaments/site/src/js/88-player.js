@@ -107,7 +107,7 @@
     /* 3  chapters */
     P_.push(function(x){gPaper(x,0);gHead(x,0,3);gTitle(x,'NOW SHOWING','The Chapters',380,0);
       CH.forEach(function(c,i){var y=600+i*300;x.textAlign='left';
-        x.fillStyle=MUTE;x.font='600 40px Inter,sans-serif';sp(x,'CHAPTER '+c.num,GM,y,6,'left');
+        x.fillStyle=MUTE;x.font='600 40px Inter,sans-serif';sp(x,chLab(c).toUpperCase(),GM,y,6,'left');
         x.textAlign='right';x.fillStyle=VIO;x.font='600 35px Inter,sans-serif';sp(x,(STATUS[c.status]||'').toUpperCase(),GW-GM,y,5,'right');
         x.textAlign='left';x.fillStyle=INK;x.font='400 125px "Bodoni Moda",serif';x.fillText(c.title,GM,y+128);
         x.fillStyle='#4a463f';x.font='italic 400 62px "Bodoni Moda",serif';x.fillText(who(c),GM,y+196);
@@ -115,7 +115,7 @@
     /* 4  rooms */
     P_.push(function(x){gPaper(x,0);gHead(x,0,4);gTitle(x,'THE BUILDING','The Rooms',380,0);
       var main=ROOMS.filter(function(r){return r.name&&!r.cor&&!r.chapter&&r.id!=='vestibule'}).map(function(r){return r.name}),
-          ch=CH.map(function(c){return 'Chapter '+c.num+' · '+c.title});
+          ch=CH.map(function(c){return chJoin(c)});
       function list(lbl,arr,y){x.textAlign='left';x.fillStyle=MUTE;x.font='600 38px Inter,sans-serif';sp(x,lbl,GM,y,6,'left');
         arr.forEach(function(n,i){var yy=y+88+i*90;x.fillStyle=INK;x.font='400 75px "Bodoni Moda",serif';x.fillText(n,GM+40,yy);
           x.fillStyle=VIO;x.beginPath();x.arc(GM+10,yy-18,7,0,7);x.fill()});return y+88+arr.length*90}
