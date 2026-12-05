@@ -46,7 +46,7 @@
   }
 
   function buildLibrary(){
-    var Lb=RM.library,M=libMats(),sv=$('screenVid'),vt=null;try{if(coarse){/* phones: the lighter copy of the film and no mipmaps (Safari tears big video textures into black blocks) */var so=sv.querySelector('source');if(so&&/screen\.mp4/.test(so.getAttribute('src'))){so.setAttribute('src','assets/intro.mp4');sv.load()}}
+    var Lb=RM.library,M=libMats(),sv=$('screenVid'),vt=null;try{if(coarse)throw 0;/* phones show a slideshow of stills instead (Safari tears video textures into black blocks) */
     vt=new T.VideoTexture(sv);vt.encoding=T.sRGBEncoding;vt.magFilter=T.LinearFilter;
     if(coarse){vt.generateMipmaps=false;vt.minFilter=T.LinearFilter;vt.anisotropy=1}else{vt.minFilter=T.LinearMipmapLinearFilter;vt.generateMipmaps=R.capabilities.isWebGL2;if(!vt.generateMipmaps)vt.minFilter=T.LinearFilter;vt.anisotropy=R.capabilities.getMaxAnisotropy()}}catch(e){}
     screenTex=vt;
@@ -55,6 +55,7 @@
     /* --- cinema: screen in a black reveal, masking, soft spill on the floor --- */
     box(sw+.5,sh+.5,.12,MAT.frame,cx,sy,sz-.06);
     var scr=new T.Mesh(new T.PlaneGeometry(sw,sh),new T.MeshBasicMaterial(vt?{map:vt,toneMapped:false}:{color:0x222222}));scr.position.set(cx,sy,sz);scene.add(scr);
+    if(!vt)libSlides(scr,sw,sh);
     var halo=glow(sw*1.7,sh*1.9,0x9fa6c8,.12);halo.position.set(cx,sy,sz-.04);scene.add(halo);
     floorGlow(cx,-55.5,10,4,0xb9c0dc,.16);
     addInter(cx,-57.7,'pz',13,'Watch','Watch the TESTAMENTS film',function(){openFilm()});
@@ -214,5 +215,15 @@
   }
 
   /* phones only start video after a touch: try again on any touch or key while in the cinema */
-  (function(){var kick=function(){var sv=$('screenVid');if(!sv||!sv.paused)return;var r=curRoom&&curRoom.id;if(r==='library'||r==='c-library'){sv.muted=true;var p=sv.play();if(p&&p.catch)p.catch(function(){})}};
+  (function(){var kick=function(){var sv=$('screenVid');if(coarse||!sv||!sv.paused)return;var r=curRoom&&curRoom.id;if(r==='library'||r==='c-library'){sv.muted=true;var p=sv.play();if(p&&p.catch)p.catch(function(){})}};
     ['touchstart','pointerdown','keydown'].forEach(function(ev){document.addEventListener(ev,kick,{passive:true})})})();
+
+  /* phones: the film as a slow slideshow of stills, crossfading every few seconds */
+  function libSlides(scr,sw,sh){
+    var L=new T.TextureLoader(),N=5,tex=[];for(var i=1;i<=N;i++){var t=L.load('assets/screen/s'+i+'.jpg');t.encoding=T.sRGBEncoding;t.generateMipmaps=false;t.minFilter=T.LinearFilter;tex.push(t)}
+    scr.material=new T.MeshBasicMaterial({map:tex[0],toneMapped:false});
+    var top=new T.Mesh(scr.geometry,new T.MeshBasicMaterial({map:tex[1],toneMapped:false,transparent:true,opacity:0,depthWrite:false}));top.position.copy(scr.position);top.position.z+=.004;scene.add(top);
+    var k=0,t=0,HOLD=4.5,FADE=1.2;
+    HOOKS.frame.push(function(dt){if(curRoom.id!=='library'&&curRoom.id!=='c-library')return;t+=dt;
+      if(t>HOLD){var f=Math.min(1,(t-HOLD)/FADE);top.material.opacity=f;if(f>=1){k=(k+1)%N;scr.material.map=tex[k];top.material.map=tex[(k+1)%N];top.material.opacity=0;t=0}}});
+  }
