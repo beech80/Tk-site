@@ -2516,7 +2516,9 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
   }
 
   function buildLibrary(){
-    var Lb=RM.library,M=libMats(),sv=$('screenVid'),vt=null;try{vt=new T.VideoTexture(sv);vt.encoding=T.sRGBEncoding;vt.minFilter=T.LinearMipmapLinearFilter;vt.magFilter=T.LinearFilter;vt.generateMipmaps=R.capabilities.isWebGL2;if(!vt.generateMipmaps)vt.minFilter=T.LinearFilter;vt.anisotropy=R.capabilities.getMaxAnisotropy()}catch(e){}
+    var Lb=RM.library,M=libMats(),sv=$('screenVid'),vt=null;try{if(coarse){/* phones: the lighter copy of the film and no mipmaps (Safari tears big video textures into black blocks) */var so=sv.querySelector('source');if(so&&/screen\.mp4/.test(so.getAttribute('src'))){so.setAttribute('src','assets/intro.mp4');sv.load()}}
+    vt=new T.VideoTexture(sv);vt.encoding=T.sRGBEncoding;vt.magFilter=T.LinearFilter;
+    if(coarse){vt.generateMipmaps=false;vt.minFilter=T.LinearFilter;vt.anisotropy=1}else{vt.minFilter=T.LinearMipmapLinearFilter;vt.generateMipmaps=R.capabilities.isWebGL2;if(!vt.generateMipmaps)vt.minFilter=T.LinearFilter;vt.anisotropy=R.capabilities.getMaxAnisotropy()}}catch(e){}
     screenTex=vt;
     var cx=-17.25,sw=9.2,sh=sw*822/1620,sy=3.25,sz=-57.7;
 
