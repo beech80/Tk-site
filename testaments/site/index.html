@@ -564,16 +564,8 @@ kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 
   <div class="rbar"><span class="lbl">TESTAMENTS · The film</span><button class="rb" id="filmClose" type="button">Close</button></div>
   <video id="filmVid" controls playsinline preload="none" poster="assets/intro-poster.jpg"><source src="assets/intro.mp4" type="video/mp4"></video>
 </div>
-<video id="screenVid" muted loop playsinline preload="metadata" style="display:none"><source src="assets/screen.mp4" type="video/mp4"></video>
+<video id="screenVid" muted loop playsinline webkit-playsinline preload="metadata" aria-hidden="true" style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1"><source src="assets/screen.mp4" type="video/mp4"></video>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">
-/* the 3D engine (three.js r160) and the two add-ons the museum uses, loaded from the CDN */
-import * as THREE from 'three';
-const T=Object.assign({},THREE);
-const add=(path,name)=>import('three/addons/'+path).then(m=>{T[name]=m[name]}).catch(e=>console.warn('add-on '+name+' unavailable',e));
-Promise.all([add('loaders/GLTFLoader.js','GLTFLoader'),add('postprocessing/GTAOPass.js','GTAOPass')]).then(()=>{window.THREE=T;window.__tkThree=T;(window.__tkThreeCb||[]).splice(0).forEach(f=>f())});
-</script>
 <script>
 /* ==========================================================================
    CONTENT — edit this block to update the museum. Rooms, signs, the shop and
@@ -597,11 +589,11 @@ var PHOTOS = [
 ];
 /* status: 'draft' (hidden) | 'coming-soon' | 'published' | 'archived'.  To hang a photo in a chapter room, set PHOTOS[].chapter to its slug. */
 var CHAPTERS = [
-  {num:'001', slug:'flourish', title:'Flourish', subjects:['Kristen'], status:'coming-soon', progress:'Photography complete. Publication date to be confirmed.', intro:null, release:null, video:null, readable:false,
+  {num:'001', slug:'flourish', title:'Coming Soon', subjects:[], status:'coming-soon', progress:'Photography complete. Publication date to be confirmed.', intro:null, release:null, video:null, readable:false,
    edition:{price:null, currency:'USD', stock:null, state:'coming-soon'}},
-  {num:'002', slug:'becoming', title:'Becoming', subjects:['JT'], status:'coming-soon', progress:'In development. Publication date to be confirmed.', intro:null, release:null, video:null, readable:false,
+  {num:'002', slug:'becoming', title:'Coming Soon', subjects:[], status:'coming-soon', progress:'In development. Publication date to be confirmed.', intro:null, release:null, video:null, readable:false,
    edition:{price:null, currency:'USD', stock:null, state:'coming-soon'}},
-  {num:'003', slug:'freedom', title:'Freedom', subjects:[], subjectsNote:'A couple · names to be confirmed', status:'coming-soon', progress:'Interview filmed. Editorial production in progress.', intro:null, release:null, video:null, readable:false,
+  {num:'003', slug:'freedom', title:'Coming Soon', subjects:[], status:'coming-soon', progress:'Interview filmed. Editorial production in progress.', intro:null, release:null, video:null, readable:false,
    edition:{price:null, currency:'USD', stock:null, state:'coming-soon'}}
 ];
 var STOCKISTS = [];   // confirmed partners only: {name, address}
@@ -1080,8 +1072,8 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
     $('failRetry').addEventListener('click',function(){location.reload()});$('failFilm').addEventListener('click',function(){var v=$('filmVid');$('film').hidden=false;try{v.play().catch(function(){})}catch(e){}$('filmClose').focus()})}
   function boot(){
     if(!webgl()){fail('TESTAMENTS is a museum you walk through in 3D, and this browser can’t display it. Please try a recent version of Chrome, Safari, Firefox or Edge.');return}
-    var waited=setTimeout(function(){if(!window.__tkThree)fail('The museum could not load. Please check your connection and reload the page.')},30000);
-    var ready=function(){clearTimeout(waited);go()};if(window.__tkThree)setTimeout(ready,0);else (window.__tkThreeCb=window.__tkThreeCb||[]).push(ready);
+    var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+    s.onload=function(){go()};s.onerror=function(){fail('The museum could not load. Please check your connection and reload the page.')};document.head.appendChild(s);
     var go=function(){var fl=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('400 60px "Bodoni Moda"'),document.fonts.load('italic 400 60px "Bodoni Moda"'),document.fonts.load('500 30px Inter'),document.fonts.load('400 30px Inter')]).catch(function(){}):Promise.resolve();
       fl.then(function(){try{build()}catch(e){console.error(e);fail('The museum could not start on this device. ('+(e&&e.message||e)+')')}})};
   }
@@ -1889,7 +1881,7 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
       if(!big)return;
       bxA(-hw,hw,dh,topY,0,.08,darkB);
       var s=archText(w+.6,SH,function(c,W,Hh){c.fillStyle='#e4e0d8';c.font='600 '+Math.round(Hh*.15)+'px Inter';sp(c,top,W/2,Hh*.28,Math.round(Hh*.05));
-        c.fillStyle='#fbf8f2';c.font='500 '+Math.round(Hh*.46)+'px "Bodoni Moda"';sp(c,big,W/2,Hh*.82,Math.round(Hh*.04))},420);
+        c.fillStyle='#fbf8f2';var bs=Hh*.46*Math.min(1,8/big.length);c.font='500 '+Math.round(bs)+'px "Bodoni Moda"';sp(c,big,W/2,Hh*.62+bs*.42,Math.round(bs*.09))},420);
       var sx=alongX?at:face+nx*.09,sz=alongX?face+nz*.09:at;place(s,sx,SY,sz,p.n);
       var lx=alongX?at:face+nx*.12,lz=alongX?face+nz*.12:at;
       if(alongX)lampB.bx(at-hw+.1,at+hw-.1,topY-.03,topY,face+nz*.06,face+nz*.1);else lampB.bx(face+nx*.06,face+nx*.1,topY-.03,topY,at-hw+.1,at+hw-.1);
@@ -2184,11 +2176,11 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
     exSignL(r,'u1',-2.4,3.1,6.4,4.2,function(x,W,H){exBg(x,W,H,'#0e0d0d');var L=W*.08;
       exK(x,'Chapter '+c.num,L,H*.17,H*.042);
       var tt=c.title.toUpperCase(),ts=H*.24;x.font='400 '+Math.round(ts)+'px "Bodoni Moda"';var tw=x.measureText(tt).width+H*.03*(tt.length-1);if(tw>W*.84)ts*=W*.84/tw;exT(x,tt,L-H*.01,H*.43,ts,null,'left',ts*.125);
-      exI(x,who(c),L,H*.57,H*.075,'#e6e1d8');
+      exI(x,who(c)||'Understand the Why.',L,H*.57,H*.075,'#e6e1d8');
       exRule(x,L,H*.65,H*.09,H*.008);
       if(c.intro)exW(x,c.intro,L,H*.75,W*.82,H*.042,H*.062,'400 '+Math.round(H*.042)+'px Inter','#d9d5cd');
-      else exI(x,'Introduction on release.',L,H*.76,H*.05,'#cdc8bf');
-      exK(x,(STATUS[c.status]||'')+(c.release?'  ·  '+c.release:''),L,H*.9,H*.034,EX.vio)},
+      else exI(x,'Conversation. Photography. Editorial design.',L,H*.76,H*.05,'#cdc8bf');
+      exK(x,'Every Chapter Matters.',L,H*.9,H*.034,EX.vio)},
       {act:function(){openChapter(c)},verb:'Explore',label:'Chapter '+c.num+' · '+c.title,r:9,tint:tone.light});
     var t=exL(r,'u1',-2.4),tp=onWall(r,t.s,t.a);exTitleLight(r,tp,6.4,4.2,3.1,tone);floorGlow(tp.x+NV[tp.n][0]*1.1,tp.z+NV[tp.n][1]*1.1,r.wing.f[0]?2.2:6.4,r.wing.f[0]?6.4:2.2,0x6e42a3,.4);
     /* hero image: the first assigned photograph, or a designed plate */
@@ -2501,6 +2493,10 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
     var fl=new T.PointLight(0xaab4e8,.55,14,2);fl.position.set(cx,sy,sz+3.2);scene.add(fl);
     var t=0;if(!S.reduced)HOOKS.frame.push(function(dt){if(curRoom.id!=='library')return;t+=dt;var k=.85+.1*Math.sin(t*1.7)*Math.sin(t*.53+1)+.05*Math.sin(t*4.1);fl.intensity=.55*k;edge.material.opacity=.18*k;rim.forEach(function(g){g.material.opacity=.09*k})});
   }
+
+  /* phones only start video after a touch: try again on any touch or key while in the cinema */
+  (function(){var kick=function(){var sv=$('screenVid');if(!sv||!sv.paused)return;var r=curRoom&&curRoom.id;if(r==='library'||r==='c-library'){sv.muted=true;var p=sv.play();if(p&&p.catch)p.catch(function(){})}};
+    ['touchstart','pointerdown','keydown'].forEach(function(ev){document.addEventListener(ev,kick,{passive:true})})})();
 
 /* ---- 70-shop.js ---- */
   /* ===== museum shop =====
@@ -3054,7 +3050,9 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
     }
   }
   HOOKS.afterBuild.push(function(){
-    if(T.GLTFLoader)propsLoad();else console.warn('props: loader unavailable');
+    if(T.GLTFLoader){propsLoad();return}
+    var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+    s.onload=function(){try{propsLoad()}catch(e){console.warn('props',e)}};s.onerror=function(){console.warn('props: loader unavailable')};document.head.appendChild(s);
   });
 
 /* ---- 88-player.js ---- */
@@ -3301,9 +3299,9 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
     openOv('chat','<span class="lbl kick">The TESTAMENTS guide</span><h2>Ask me anything</h2><div class="orbLog" id="orbLog" aria-live="polite"></div>'+
       '<form class="orbForm" id="orbForm"><input id="orbIn" type="text" maxlength="400" autocomplete="off" placeholder="Ask about the chapters, the launch, the museum…" aria-label="Your message"><button class="btn solid" type="submit">Send</button></form>'+
       '<div class="orbSug" id="orbSug"></div>','narrow');
-    var sug=['What is TESTAMENTS?','Who are the chapters about?','When does it launch?','How is a chapter made?'];
+    var sug=['What is TESTAMENTS?','What is coming?','When does it launch?','How is a chapter made?'];
     var sg=$('orbSug');sug.forEach(function(q){var b=document.createElement('button');b.type='button';b.textContent=q;b.addEventListener('click',function(){orbAsk(q)});sg.appendChild(b)});
-    orbRender();if(!ORB.log.length)orbPush('orb','Welcome to TESTAMENTS. I can tell you about the chapters, the people behind them, how a chapter is made, and how to find your way around the museum. What would you like to know?');
+    orbRender();if(!ORB.log.length)orbPush('orb','Welcome to TESTAMENTS. I can tell you about the magazine, what is coming, how a chapter is made, and how to find your way around the museum. What would you like to know?');
     $('orbForm').addEventListener('submit',function(e){e.preventDefault();var v=$('orbIn').value.trim();if(v)orbAsk(v)});
     setTimeout(function(){var i=$('orbIn');if(i&&!coarse)i.focus()},120);
     if(ORB.sample===undefined)orbUse().then(function(s){ORB.sample=s||null}).catch(function(){ORB.sample=null});

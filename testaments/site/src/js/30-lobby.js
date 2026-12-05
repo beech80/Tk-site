@@ -125,7 +125,7 @@
       if(!big)return;
       bxA(-hw,hw,dh,topY,0,.08,darkB);
       var s=archText(w+.6,SH,function(c,W,Hh){c.fillStyle='#e4e0d8';c.font='600 '+Math.round(Hh*.15)+'px Inter';sp(c,top,W/2,Hh*.28,Math.round(Hh*.05));
-        c.fillStyle='#fbf8f2';c.font='500 '+Math.round(Hh*.46)+'px "Bodoni Moda"';sp(c,big,W/2,Hh*.82,Math.round(Hh*.04))},420);
+        c.fillStyle='#fbf8f2';var bs=Hh*.46*Math.min(1,8/big.length);c.font='500 '+Math.round(bs)+'px "Bodoni Moda"';sp(c,big,W/2,Hh*.62+bs*.42,Math.round(bs*.09))},420);
       var sx=alongX?at:face+nx*.09,sz=alongX?face+nz*.09:at;place(s,sx,SY,sz,p.n);
       var lx=alongX?at:face+nx*.12,lz=alongX?face+nz*.12:at;
       if(alongX)lampB.bx(at-hw+.1,at+hw-.1,topY-.03,topY,face+nz*.06,face+nz*.1);else lampB.bx(face+nx*.06,face+nx*.1,topY-.03,topY,at-hw+.1,at+hw-.1);

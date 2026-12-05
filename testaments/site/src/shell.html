@@ -547,14 +547,6 @@ kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 
   <div class="rbar"><span class="lbl">TESTAMENTS · The film</span><button class="rb" id="filmClose" type="button">Close</button></div>
   <video id="filmVid" controls playsinline preload="none" poster="assets/intro-poster.jpg"><source src="assets/intro.mp4" type="video/mp4"></video>
 </div>
-<video id="screenVid" muted loop playsinline preload="metadata" style="display:none"><source src="assets/screen.mp4" type="video/mp4"></video>
+<video id="screenVid" muted loop playsinline webkit-playsinline preload="metadata" aria-hidden="true" style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1"><source src="assets/screen.mp4" type="video/mp4"></video>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">
-/* the 3D engine (three.js r160) and the two add-ons the museum uses, loaded from the CDN */
-import * as THREE from 'three';
-const T=Object.assign({},THREE);
-const add=(path,name)=>import('three/addons/'+path).then(m=>{T[name]=m[name]}).catch(e=>console.warn('add-on '+name+' unavailable',e));
-Promise.all([add('loaders/GLTFLoader.js','GLTFLoader'),add('postprocessing/GTAOPass.js','GTAOPass')]).then(()=>{window.THREE=T;window.__tkThree=T;(window.__tkThreeCb||[]).splice(0).forEach(f=>f())});
-</script>
 <!--SCRIPTS-->

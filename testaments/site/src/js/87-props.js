@@ -50,5 +50,7 @@
     }
   }
   HOOKS.afterBuild.push(function(){
-    if(T.GLTFLoader)propsLoad();else console.warn('props: loader unavailable');
+    if(T.GLTFLoader){propsLoad();return}
+    var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+    s.onload=function(){try{propsLoad()}catch(e){console.warn('props',e)}};s.onerror=function(){console.warn('props: loader unavailable')};document.head.appendChild(s);
   });

@@ -57,9 +57,9 @@
     openOv('chat','<span class="lbl kick">The TESTAMENTS guide</span><h2>Ask me anything</h2><div class="orbLog" id="orbLog" aria-live="polite"></div>'+
       '<form class="orbForm" id="orbForm"><input id="orbIn" type="text" maxlength="400" autocomplete="off" placeholder="Ask about the chapters, the launch, the museum…" aria-label="Your message"><button class="btn solid" type="submit">Send</button></form>'+
       '<div class="orbSug" id="orbSug"></div>','narrow');
-    var sug=['What is TESTAMENTS?','Who are the chapters about?','When does it launch?','How is a chapter made?'];
+    var sug=['What is TESTAMENTS?','What is coming?','When does it launch?','How is a chapter made?'];
     var sg=$('orbSug');sug.forEach(function(q){var b=document.createElement('button');b.type='button';b.textContent=q;b.addEventListener('click',function(){orbAsk(q)});sg.appendChild(b)});
-    orbRender();if(!ORB.log.length)orbPush('orb','Welcome to TESTAMENTS. I can tell you about the chapters, the people behind them, how a chapter is made, and how to find your way around the museum. What would you like to know?');
+    orbRender();if(!ORB.log.length)orbPush('orb','Welcome to TESTAMENTS. I can tell you about the magazine, what is coming, how a chapter is made, and how to find your way around the museum. What would you like to know?');
     $('orbForm').addEventListener('submit',function(e){e.preventDefault();var v=$('orbIn').value.trim();if(v)orbAsk(v)});
     setTimeout(function(){var i=$('orbIn');if(i&&!coarse)i.focus()},120);
     if(ORB.sample===undefined)orbUse().then(function(s){ORB.sample=s||null}).catch(function(){ORB.sample=null});

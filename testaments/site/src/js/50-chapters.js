@@ -97,11 +97,11 @@
     exSignL(r,'u1',-2.4,3.1,6.4,4.2,function(x,W,H){exBg(x,W,H,'#0e0d0d');var L=W*.08;
       exK(x,'Chapter '+c.num,L,H*.17,H*.042);
       var tt=c.title.toUpperCase(),ts=H*.24;x.font='400 '+Math.round(ts)+'px "Bodoni Moda"';var tw=x.measureText(tt).width+H*.03*(tt.length-1);if(tw>W*.84)ts*=W*.84/tw;exT(x,tt,L-H*.01,H*.43,ts,null,'left',ts*.125);
-      exI(x,who(c),L,H*.57,H*.075,'#e6e1d8');
+      exI(x,who(c)||'Understand the Why.',L,H*.57,H*.075,'#e6e1d8');
       exRule(x,L,H*.65,H*.09,H*.008);
       if(c.intro)exW(x,c.intro,L,H*.75,W*.82,H*.042,H*.062,'400 '+Math.round(H*.042)+'px Inter','#d9d5cd');
-      else exI(x,'Introduction on release.',L,H*.76,H*.05,'#cdc8bf');
-      exK(x,(STATUS[c.status]||'')+(c.release?'  ·  '+c.release:''),L,H*.9,H*.034,EX.vio)},
+      else exI(x,'Conversation. Photography. Editorial design.',L,H*.76,H*.05,'#cdc8bf');
+      exK(x,'Every Chapter Matters.',L,H*.9,H*.034,EX.vio)},
       {act:function(){openChapter(c)},verb:'Explore',label:'Chapter '+c.num+' · '+c.title,r:9,tint:tone.light});
     var t=exL(r,'u1',-2.4),tp=onWall(r,t.s,t.a);exTitleLight(r,tp,6.4,4.2,3.1,tone);floorGlow(tp.x+NV[tp.n][0]*1.1,tp.z+NV[tp.n][1]*1.1,r.wing.f[0]?2.2:6.4,r.wing.f[0]?6.4:2.2,0x6e42a3,.4);
     /* hero image: the first assigned photograph, or a designed plate */

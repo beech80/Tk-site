@@ -210,3 +210,7 @@
     var fl=new T.PointLight(0xaab4e8,.55,14,2);fl.position.set(cx,sy,sz+3.2);scene.add(fl);
     var t=0;if(!S.reduced)HOOKS.frame.push(function(dt){if(curRoom.id!=='library')return;t+=dt;var k=.85+.1*Math.sin(t*1.7)*Math.sin(t*.53+1)+.05*Math.sin(t*4.1);fl.intensity=.55*k;edge.material.opacity=.18*k;rim.forEach(function(g){g.material.opacity=.09*k})});
   }
+
+  /* phones only start video after a touch: try again on any touch or key while in the cinema */
+  (function(){var kick=function(){var sv=$('screenVid');if(!sv||!sv.paused)return;var r=curRoom&&curRoom.id;if(r==='library'||r==='c-library'){sv.muted=true;var p=sv.play();if(p&&p.catch)p.catch(function(){})}};
+    ['touchstart','pointerdown','keydown'].forEach(function(ev){document.addEventListener(ev,kick,{passive:true})})})();
