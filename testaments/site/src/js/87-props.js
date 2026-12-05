@@ -11,7 +11,7 @@
     ['potted_plant_02',-12.4,-7.6,0,3.8,.95],
     ['potted_plant_02',12.4,-10.4,1.3,3.8,.95],
     /* Reading room: a sofa facing the reading table */
-    ['sofa_03',-21.2,-39.4,Math.PI,1,1.4],
+    ['sofa_03',-21.2,-39.15,Math.PI,1,1.4,0,.5],
     /* Shop: vessels and a succulent */
     ['brass_vase_01',25.6,-39.6,0,1.3,.25],
     ['antique_ceramic_vase_01',25.6,-40.6,0,1.4,.25],
@@ -45,12 +45,10 @@
           ['map','normalMap','roughnessMap','metalnessMap','aoMap'].forEach(function(k){if(mt[k])mt[k].anisotropy=low?1:Math.min(8,maxA)});
           mt.envMapIntensity=.6;if(low)mt.normalMap=null;
           m.castShadow=false;m.receiveShadow=false});
-        scene.add(o);if(p[5])p.col=col(p[1]-p[5],p[1]+p[5],p[2]-p[5],p[2]+p[5]);
+        scene.add(o);if(p[5]){var hz=p[7]||p[5];p.col=col(p[1]-p[5],p[1]+p[5],p[2]-hz,p[2]+hz)}
       });
     }
   }
   HOOKS.afterBuild.push(function(){
-    if(T.GLTFLoader){propsLoad();return}
-    var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
-    s.onload=function(){try{propsLoad()}catch(e){console.warn('props',e)}};s.onerror=function(){console.warn('props: loader unavailable')};document.head.appendChild(s);
+    if(T.GLTFLoader)propsLoad();else console.warn('props: loader unavailable');
   });

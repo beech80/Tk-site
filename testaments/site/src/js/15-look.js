@@ -295,7 +295,9 @@
     ['rt','b1','b1b','b2','b2b'].forEach(function(k){if(LK[k]){LK[k].dispose();LK[k]=null}});
     var hi=LK.tier==='high',o={type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false,stencilBuffer:false,generateMipmaps:false};
     var mo={type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:true,generateMipmaps:false};
-    if(R.capabilities.isWebGL2&&T.WebGLMultisampleRenderTarget){LK.rt=new T.WebGLMultisampleRenderTarget(w,h,mo);LK.rt.samples=hi?4:(coarse?0:4)}else LK.rt=new T.WebGLRenderTarget(w,h,mo);
+    if(R.capabilities.isWebGL2&&T.WebGLMultisampleRenderTarget){LK.rt=new T.WebGLMultisampleRenderTarget(w,h,mo);LK.rt.samples=hi?4:(coarse?0:4)}
+    else{if(R.capabilities.isWebGL2&&!coarse)mo.samples=4;LK.rt=new T.WebGLRenderTarget(w,h,mo)}
+    if(LK.rtAO){LK.rtAO.dispose();LK.rtAO=null}LK.rtAO=new T.WebGLRenderTarget(w,h,o);if(LK.gtao)LK.gtao.setSize(w,h);
     var d1=hi?2:4,w1=Math.max(1,Math.round(w/d1)),h1=Math.max(1,Math.round(h/d1));
     LK.b1=new T.WebGLRenderTarget(w1,h1,o);LK.b1b=new T.WebGLRenderTarget(w1,h1,o);
     if(hi){var w2=Math.max(1,Math.round(w1/3)),h2=Math.max(1,Math.round(h1/3));LK.b2=new T.WebGLRenderTarget(w2,h2,o);LK.b2b=new T.WebGLRenderTarget(w2,h2,o)}
@@ -315,10 +317,17 @@
       if(w!==LK.w||h!==LK.h||LK.builtFor!==tier){lookTargets(w,h);LK.builtFor=tier}
       var hi=tier==='high';
       R.setRenderTarget(LK.rt);R.render(scene,cam);
-      var b=LK.mBright.uniforms;b.tSrc.value=LK.rt.texture;b.uTx.value.set(1/w,1/h);b.uThr.value=1.25;lookPass(LK.mBright,LK.b1);
+      /* ambient occlusion (desktop): GTAO over the scene, without glow/light planes, which are not surfaces */
+      var src=LK.rt.texture;
+      if(LK.gtao===undefined&&!coarse&&T.GTAOPass){LK.gtao=null;try{(function(){var g=new T.GTAOPass(scene,cam,w,h);
+        g.output=T.GTAOPass.OUTPUT.Default;g.blendIntensity=1;g.updateGtaoMaterial({radius:1.1,distanceExponent:1.6,thickness:1.6,scale:1.7,samples:16});g.updatePdMaterial({radius:6,lumaPhi:10,depthPhi:2,normalPhi:3,samples:16,rings:2});LK.gtao=g})()}catch(e){console.warn('look: ao unavailable',e);LK.gtao=false}}
+      if(LK.gtao&&S.ao!==false){if(!LK.aoHide||LK.aoN!==scene.children.length){LK.aoHide=[];LK.aoN=scene.children.length;scene.traverse(function(o){var m=o.material;if((o.isMesh||o.isSprite)&&m&&!Array.isArray(m)&&(m.transparent||m.depthWrite===false||m.blending===T.AdditiveBlending))LK.aoHide.push(o)})}
+        var vis=LK.aoHide.map(function(o){var v=o.visible;o.visible=false;return v});
+        try{LK.gtao.render(R,LK.rtAO,LK.rt);src=LK.rtAO.texture}finally{LK.aoHide.forEach(function(o,i){o.visible=vis[i]})}}
+      var b=LK.mBright.uniforms;b.tSrc.value=src;b.uTx.value.set(1/w,1/h);b.uThr.value=1.25;lookPass(LK.mBright,LK.b1);
       lookBlur(LK.b1,LK.b1b,1);if(!hi)lookBlur(LK.b1,LK.b1b,2);
       if(hi){b.tSrc.value=LK.b1.texture;b.uTx.value.set(1/LK.b1.width,1/LK.b1.height);b.uThr.value=-1;lookPass(LK.mBright,LK.b2);lookBlur(LK.b2,LK.b2b,1);lookBlur(LK.b2,LK.b2b,2)}
-      var f=LK.mFinal.uniforms;f.tScene.value=LK.rt.texture;f.tB1.value=LK.b1.texture;f.tB2.value=hi?LK.b2.texture:null;
+      var f=LK.mFinal.uniforms;f.tScene.value=src;f.tB1.value=LK.b1.texture;f.tB2.value=hi?LK.b2.texture:null;
       f.uB1.value=hi?.22:.28;f.uB2.value=hi?.3:0;f.uExp.value=R.toneMappingExposure;f.uVig.value=hi?.26:.2;f.uGrain.value=S.reduced?0:(hi?.022:.012);f.uCA.value=0;f.uT.value=S.reduced?0:LK.t;
       var asp=w/h;f.uAsp.value.set(Math.sqrt(asp),1/Math.sqrt(asp));
       lookPass(LK.mFinal,null);

@@ -74,7 +74,7 @@
   function build(){
     T=window.THREE;
     R=new T.WebGLRenderer({canvas:canvas,antialias:!coarse,powerPreference:'high-performance'});
-    R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;quality();
+    if('useLegacyLights' in R)R.useLegacyLights=true;if(T.ColorManagement)T.ColorManagement.enabled=false;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;quality();
     scene=new T.Scene();scene.background=new T.Color(0x050507);scene.fog=new T.Fog(0x050507,16,75);
     cam=new T.PerspectiveCamera(68,1,.05,220);cam.rotation.order='YXZ';clock=new T.Clock();
     var mgr=new T.LoadingManager();loader=new T.TextureLoader(mgr);

@@ -104,7 +104,7 @@
     var cands=[],fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);
     inter.forEach(function(o){if(o.off)return;var dx=o.x-P.x,dz=o.z-P.z,d=Math.hypot(dx,dz);if(d>o.r||d<.05)return;if(o.nx!==undefined&&(dx*o.nx+dz*o.nz)>0)return;var dt=(dx*fx+dz*fz)/d;if(dt<.55&&d>1.3)return;cands.push([d*(1.6-dt),o,d])});
     cands.sort(function(a,b){return a[0]-b[0]});
-    var best=null;for(var i=0;i<cands.length&&i<4;i++){var o=cands[i][1],d=cands[i][2],ex,ez;if(o.nx!==undefined){ex=o.x+o.nx*.3;ez=o.z+o.nz*.3}else{var sh=Math.min(1,d*.6)/d;ex=o.x-(o.x-P.x)*sh;ez=o.z-(o.z-P.z)*sh}for(var st=0;st<10&&cols.some(function(c){return !c.off&&ex>c.x1&&ex<c.x2&&ez>c.z1&&ez<c.z2});st++){ex+=(P.x-ex)*.22;ez+=(P.z-ez)*.22}if(sightClear(P.x,P.z,ex,ez)){best=o;break}}
+    var best=null;for(var i=0;i<cands.length&&i<4;i++){var o=cands[i][1],d=cands[i][2],ex,ez;if(o.nx!==undefined){ex=o.x+o.nx*.3;ez=o.z+o.nz*.3}else{var sh=Math.min(1,d*.6)/d;ex=o.x-(o.x-P.x)*sh;ez=o.z-(o.z-P.z)*sh}var inC=function(){return cols.some(function(c){return !c.off&&ex>c.x1&&ex<c.x2&&ez>c.z1&&ez<c.z2})};for(var st=0;st<10&&inC();st++){ex+=(P.x-ex)*.22;ez+=(P.z-ez)*.22}if(inC()){ex=P.x;ez=P.z}if(sightClear(P.x,P.z,ex,ez)){best=o;break}}
     setPrompt(best);
   }
   function setPrompt(o){if(o===near)return;near=o;var on=!!o;$('prompt').hidden=!on;$('act').hidden=!on||!coarse;$('reticle').classList.toggle('on',on);if(o){$('promptTxt').textContent=o.label;$('promptVerb').textContent=o.verb||'View';$('act').textContent=o.verb||'View';$('act').setAttribute('aria-label',(o.verb||'View')+': '+o.label);hint('target',coarse?'Tap what’s in front of you, or the button, to open it.':'Press E or click to open what’s in front of you.')}}
