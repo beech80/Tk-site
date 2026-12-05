@@ -73,7 +73,7 @@
     ledges.forEach(function(y){var g=spot(sl*1.05,.75,.32);place(g,ex+.005,y-.38,sc,'nx')});
     var ew=spot(sl*1.1,4.2,.4);place(ew,ex+.02,2.2,sc,'nx');
     col(ex-.3,Sh.x2,sz1-.2,sz0+.2);
-    libPlaque(Sh,'e',-55.6,2.6,2.6,1.3,'PRINT EDITIONS','Every Chapter Matters.','About 24 pages · limited first run');
+    libPlaque(Sh,'e',-54.9,2.6,3.4,1.3,'PRINT EDITIONS','Coming Soon','Every Chapter Matters.');
 
     /* --- cash & wrap counter on the west wall --- */
     var kx=8.75,kz=-45.2,kl=4.2,kd=1.0,kb=[];

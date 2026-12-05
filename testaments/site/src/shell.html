@@ -351,7 +351,7 @@ kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 
 .keys kbd,.howto kbd{background:rgba(12,11,16,.6);border-color:rgba(255,255,255,.4);border-bottom-width:2px;border-radius:4px;letter-spacing:0}
 
 /* room title card: cinematic */
-.roomcard{gap:12px;left:50%;right:auto;width:min(720px,100vw);margin-left:max(-360px,-50vw);padding:34px 24px;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,0,0,.5),rgba(0,0,0,0));transform:translateY(10px);transition:opacity .8s var(--ease),transform 1.1s var(--ease)}
+.roomcard{gap:12px;left:50%;right:auto;width:min(720px,100vw);margin-left:max(-360px,-50vw);padding:34px 24px;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,0,0,.66),rgba(0,0,0,.28) 55%,rgba(0,0,0,0));transform:translateY(10px);transition:opacity .8s var(--ease),transform 1.1s var(--ease)}
 .roomcard .k{display:flex;align-items:center;gap:14px;font-size:11px;letter-spacing:.32em}
 .roomcard .k:not(:empty)::before,.roomcard .k:not(:empty)::after{content:"";width:28px;height:1px;background:linear-gradient(90deg,transparent,var(--violet))}
 .roomcard .k:not(:empty)::after{transform:scaleX(-1)}
@@ -460,6 +460,7 @@ kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 
 .cofMenu button:hover,.cofMenu button:focus-visible{border-color:#b49be0;background:rgba(110,66,163,.22)}
 .cofMenu b{font-family:var(--display);font-weight:400;font-size:22px}.cofMenu span{font-size:13.5px;color:#b8b6b1}
 @media (pointer:coarse){#bSip{position:absolute;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 218px);height:44px;min-width:84px;z-index:4}}
+@media (max-width:600px){.room{white-space:normal;align-items:flex-start;line-height:1.5;letter-spacing:.14em}}
 </style>
 
 <!-- ======================= INTRO FILM ======================= -->
