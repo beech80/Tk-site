@@ -41,7 +41,7 @@
     function propsPlace(p){
       get(p[0],function(g){
         var o=g.scene.clone(true);o.position.set(p[1],p[6]||0,p[2]);o.rotation.y=p[3];o.scale.setScalar(p[4]);
-        o.traverse(function(m){if(!m.isMesh)return;m.material=m.material.clone();var mt=m.material;
+        o.traverse(function(m){if(!m.isMesh)return;m.material=m.material.clone();var mt=m.material;['map','normalMap','roughnessMap','metalnessMap','aoMap'].forEach(function(k){if(mt[k])texShrink(mt[k],k==='map'?512:256)});
           ['map','normalMap','roughnessMap','metalnessMap','aoMap'].forEach(function(k){if(mt[k])mt[k].anisotropy=low?1:Math.min(8,maxA)});
           mt.envMapIntensity=.6;if(low)mt.normalMap=null;
           m.castShadow=false;m.receiveShadow=false});
