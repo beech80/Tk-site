@@ -110,9 +110,49 @@
     /* ----- benches facing the monument ----- */
     [-1,1].forEach(function(s){stoneB.bx(s*7.8-.35,s*7.8+.35,.08,.46,OZ-1.5,OZ+1.5,0,6);darkB.bx(s*7.8-.27,s*7.8+.27,0,.08,OZ-1.4,OZ+1.4);col(s*7.8-.35,s*7.8+.35,OZ-1.5,OZ+1.5)});
 
-    /* ----- photographs ----- */
-    hang('wall-upward',L,'w',-20,2.2,2.6);hang('railroad',L,'e',-20,2.3,2.8);
-    hang('mural-wide',L,'n',-5.5,2.4,2.5);hang('glasses-closeup',L,'n',5.5,2.4,2.5);
+    /* ----- wall surfaces (no photographs): backlit onyx niches east/west, fluted bronze-and-stone panels north ----- */
+    var fluteB=new ArchB();
+    /* box in wall coordinates: a = along the wall, o = out from the wall face into the room */
+    function lobW(side,a1,a2,y1,y2,o1,o2,b,uv){var alongX=side==='n'||side==='s',f=side==='w'?X1:side==='e'?X2:side==='s'?Z1:Z2,k=side==='w'||side==='n'?1:-1;
+      if(alongX)b.bx(a1,a2,y1,y2,f+k*o1,f+k*o2,0,uv);else b.bx(f+k*o1,f+k*o2,y1,y2,a1,a2,0,uv)}
+    function lobFlutes(side,a1,a2,y1,y2,o,step){var alongX=side==='n'||side==='s',f=side==='w'?X1:side==='e'?X2:side==='s'?Z1:Z2,k=side==='w'||side==='n'?1:-1,r=step*.42;
+      for(var a=a1+step/2;a<a2;a+=step){var m=new T.Matrix4();if(alongX)m.makeRotationY(k>0?0:Math.PI).setPosition(a,(y1+y2)/2,f+k*o);else m.makeRotationY(k>0?Math.PI/2:-Math.PI/2).setPosition(f+k*o,(y1+y2)/2,a);
+        fluteB.add(new T.CylinderGeometry(r,r,y2-y1,8,1,true,-Math.PI/2,Math.PI),m)}}
+    var onyxT=ctex(512,768,function(c,W,Hh){var r=archRng(77),g=c.createRadialGradient(W/2,Hh*.46,0,W/2,Hh*.46,Hh*.62);g.addColorStop(0,'#f6dcae');g.addColorStop(.45,'#c99a62');g.addColorStop(1,'#5a3c22');c.fillStyle=g;c.fillRect(0,0,W,Hh);
+      c.globalCompositeOperation='multiply';for(var v=0;v<26;v++){var x=r()*W,y=0,wv=1+r()*5;c.strokeStyle='rgba('+(120+r()*60|0)+','+(80+r()*40|0)+','+(50+r()*30|0)+','+(.25+r()*.45)+')';c.lineWidth=wv;c.beginPath();c.moveTo(x,y);
+        while(y<Hh){x+=(r()-.5)*40+Math.sin(y*.02+v)*6;y+=12+r()*20;c.lineTo(x,y)}c.stroke()}
+      c.globalCompositeOperation='screen';for(var v2=0;v2<14;v2++){var x2=r()*W,y2=0;c.strokeStyle='rgba(255,236,200,'+(.08+r()*.18)+')';c.lineWidth=1+r()*2;c.beginPath();c.moveTo(x2,y2);while(y2<Hh){x2+=(r()-.5)*30;y2+=10+r()*16;c.lineTo(x2,y2)}c.stroke()}
+      c.globalCompositeOperation='source-over';var e=c.createLinearGradient(0,0,0,Hh);e.addColorStop(0,'rgba(0,0,0,.35)');e.addColorStop(.12,'rgba(0,0,0,0)');e.addColorStop(.88,'rgba(0,0,0,0)');e.addColorStop(1,'rgba(0,0,0,.45)');c.fillStyle=e;c.fillRect(0,0,W,Hh)});
+    var onyxM=new T.MeshBasicMaterial({map:onyxT,color:lobHi?0xb9a690:0xa89480});
+    function lobNiche(side,at,word){var NW=3.6,NY1=.9,NY2=4.3,fr=.32,dp=.34,hw=NW/2,p=onWall(L,side,at),nx=NV[p.n][0],nz=NV[p.n][1],alongX=side==='n'||side==='s';
+      /* stone surround and a deep dark reveal */
+      lobW(side,at-hw-fr,at-hw,0,NY2+fr,0,dp,stoneB,6);lobW(side,at+hw,at+hw+fr,0,NY2+fr,0,dp,stoneB,6);lobW(side,at-hw-fr,at+hw+fr,NY2,NY2+fr,0,dp,stoneB,6);
+      lobW(side,at-hw,at+hw,0,NY1,0,dp,darkB);lobW(side,at-hw-.02,at+hw+.02,NY1-.04,NY1,dp-.01,dp+.03,bronzeB);
+      lobW(side,at-hw,at-hw+.04,NY1,NY2,dp-.2,dp,bronzeB);lobW(side,at+hw-.04,at+hw,NY1,NY2,dp-.2,dp,bronzeB);
+      /* the backlit onyx slab, a light line hidden in the head and its spill */
+      var ox=new T.Mesh(new T.PlaneGeometry(NW-.08,NY2-NY1),onyxM);place(ox,p.x+nx*.03,(NY1+NY2)/2,p.z+nz*.03,p.n);scene.add(ox);
+      lobW(side,at-hw+.05,at+hw-.05,NY2-.03,NY2,dp-.08,dp-.04,lampB);
+      glowB.quad(NW+1.4,2.6,p.x+nx*1.4,.03,p.z+nz*1.4,-Math.PI/2,0,archCol(0xffc98a,.22));
+      washB.quad(NW+.6,NY2-NY1+.3,p.x+nx*(dp+.02),(NY1+NY2)/2+.1,p.z+nz*(dp+.02),0,ROT[p.n],archCol(0xffd8a6,.06));
+      /* fluted dark panels flank the niche, each split by a vertical light reveal */
+      [-1,1].forEach(function(s){var a1=s<0?at-hw-fr-1.5:at+hw+fr,a2=a1+1.5;
+        lobW(side,a1,a2,0,.12,0,.14,darkB);lobFlutes(side,a1,a2,.12,NY2+fr,.02,.075);
+        var lx=s<0?a1:a2;lobW(side,lx-.012,lx+.012,.12,NY2+fr,0,.03,lampB);
+        if(alongX)washB.quad(.5,NY2,lx,NY2/2+.2,p.z+nz*.05,0,ROT[p.n],archCol(WARM,.1));else washB.quad(.5,NY2,p.x+nx*.05,NY2/2+.2,lx,0,ROT[p.n],archCol(WARM,.1))});
+      /* a brand word cut small into the bronze plinth lip */
+      if(word){var tw=archText(2.6,.22,function(c,W,Hh){c.fillStyle='#e8dcc8';c.font='600 '+Math.round(Hh*.5)+'px Inter';sp(c,word,W/2,Hh*.68,Math.round(Hh*.32))},600);
+        place(tw,p.x+nx*(dp+.012),NY1-.36,p.z+nz*(dp+.012),p.n);scene.add(tw)}}
+    lobNiche('w',-20,'TESTAMENTS');lobNiche('e',-20,'TESTAMENTS');
+    /* north wall: two tall fluted panels with a lit bronze brand line */
+    function lobNorth(at,line){var PW2=4.6,y1=0,y2=4.25,hw=PW2/2,p=onWall(L,'n',at);
+      lobW('n',at-hw,at+hw,0,.14,0,.16,darkB);lobW('n',at-hw-.06,at+hw+.06,y2,y2+.12,0,.18,stoneB,6);
+      lobFlutes('n',at-hw,at+hw,.14,y2,.02,.09);
+      lobW('n',at-hw,at+hw,y2-.02,y2,.1,.14,lampB);washB.quad(PW2,y2,at,y2/2,p.z+.12,0,ROT[p.n],archCol(WARM,.16));
+      lobW('n',at-1.3,at+1.3,1.9,2.55,.12,.16,darkB);lobW('n',at-1.3,at+1.3,1.9,1.915,.16,.17,lampB);lobW('n',at-1.3,at+1.3,2.535,2.55,.16,.17,lampB);
+      var t=archText(2.5,.5,function(c,W,Hh){c.fillStyle='#efe9df';c.font='500 '+Math.round(Hh*.36)+'px "Bodoni Moda"';sp(c,line,W/2,Hh*.64,Math.round(Hh*.06))},600);
+      t.position.set(at,2.225,p.z+.165);scene.add(t);
+      glowB.quad(PW2,1.6,at,.025,p.z+.9,-Math.PI/2,0,archCol(WARM,.12))}
+    lobNorth(-5.5,'UNDERSTAND THE WHY.');lobNorth(5.5,'EVERY CHAPTER MATTERS.');
 
     /* ----- doorway portals: bronze-lined openings, a stone surround and a large lit sign above each door ----- */
     var DH=4,SY=4.95,SW=5.0,SH=1.3;
@@ -161,6 +201,6 @@
     col(6.6,10.6,-8.7,-7.7);glowB.quad(4,2,8.6,.02,-9,-Math.PI/2,0,archCol(PUR,.3));
     addInter(8.6,-8.7,'nz',3.4,'Ask','Information · FAQ · Newsletter',function(){openInfo('faq')});
 
-    beams.mesh(A.beam);stoneB.mesh(A.clad);darkB.mesh(A.dark);bronzeB.mesh(A.bronze);lampB.mesh(MAT.lamp);inlay.mesh(A.brass);
+    fluteB.mesh(A.fluteM||(A.fluteM=new T.MeshStandardMaterial({color:0x2a2622,roughness:.45,metalness:.35,envMapIntensity:.4})));beams.mesh(A.beam);stoneB.mesh(A.clad);darkB.mesh(A.dark);bronzeB.mesh(A.bronze);lampB.mesh(MAT.lamp);inlay.mesh(A.brass);
     glowB.mesh(A.glowV);washB.mesh(A.washV);spotB.mesh(A.spotV);
   }

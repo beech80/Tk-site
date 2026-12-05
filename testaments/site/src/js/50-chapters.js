@@ -56,6 +56,38 @@
       exRule(x,Wd/2-m*.05,Hd*.58,m*.1,Math.max(2,m*.006),'#6b6760');exK(x,'Plate · on release',Wd/2,Hd*.68,m*.05,'#cfcac1','center')},Math.min(exPPM(),200));
     t.position.z=.065;g.add(t);var sl=spot(W*2.2,H*2.3,.45);sl.position.set(0,H*.4,.008);g.add(sl);place(g,pos.x,y,pos.z,pos.n);exDepth(r,p.s,p.a,y,W,H);
     addInter(pos.x,pos.z,pos.n,3.6,'View','Plate · on release',function(){toast('Photographs for '+c.title+' will hang here when the chapter is published.')},{y:y,w:W+.14,h:H+.14})}
+
+  /* a veiled plate: the frame is hung and lit, the image waits behind frosted glass.
+     Backlit halo, frosted face with a soft light bloom, a numbered installation mark and approved copy. */
+  var EX_VEILGLASS=null;
+  function exVeilL(r,w,a,y,W,H,c,o){o=o||{};var p=exL(r,w,a),pos=onWall(r,p.s,p.a),g=new T.Group(),tone=exTone(c),hi=exQ()!=='low';
+    var fr=new T.Mesh(new T.BoxGeometry(W+.16,H+.16,.07),MAT.frame);fr.position.z=.035;g.add(fr);
+    if(hi){var halo=glow(W*1.9,H*1.7,tone.light,r.white?.08:.14);halo.position.z=.01;g.add(halo)}
+    var lt='#'+('000000'+tone.light.toString(16)).slice(-6);
+    var t=exSign(W,H,function(x,Wd,Hd){var m=Math.min(Wd,Hd);
+      var gr=x.createLinearGradient(0,0,0,Hd);gr.addColorStop(0,'#2a2826');gr.addColorStop(.55,'#1a1918');gr.addColorStop(1,'#121212');x.fillStyle=gr;x.fillRect(0,0,Wd,Hd);
+      /* the light behind the frost */
+      var b=x.createRadialGradient(Wd*.5,Hd*.34,0,Wd*.5,Hd*.34,Math.max(Wd,Hd)*.62);b.addColorStop(0,lt);b.addColorStop(1,'rgba(0,0,0,0)');x.globalAlpha=.3;x.fillStyle=b;x.fillRect(0,0,Wd,Hd);x.globalAlpha=1;
+      /* frosted grain, fixed pattern so every tier matches */
+      x.fillStyle='rgba(255,255,255,.035)';for(var i=0;i<900;i++){var u=(Math.sin(i*12.9898)*43758.5453)%1,v=(Math.sin(i*78.233)*12543.17)%1;x.fillRect(Math.abs(u)*Wd,Math.abs(v)*Hd,2,2)}
+      x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=Math.max(2,m*.005);x.strokeRect(m*.05,m*.05,Wd-m*.1,Hd-m*.1);
+      exK(x,o.kick||('Chapter '+c.num),Wd/2,Hd*.2,m*.045,EX.vio,'center');
+      exT(x,c.num,Wd/2,Hd*.5,m*.3,'#f6f3ec','center',m*.02);
+      exRule(x,Wd/2-m*.06,Hd*.57,m*.12,Math.max(2,m*.007),EX.vio);
+      exI(x,'Coming Soon',Wd/2,Hd*.68,m*.085,'#efebe3','center');
+      exK(x,o.line||'Every Chapter Matters.',Wd/2,Hd*.85,m*.04,'#d4cfc6','center')},Math.min(exPPM(),220));
+    t.position.z=.072;g.add(t);
+    if(hi){if(!EX_VEILGLASS)EX_VEILGLASS=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.04,depthWrite:false});var gl=new T.Mesh(new T.PlaneGeometry(W,H),EX_VEILGLASS);gl.position.z=.09;g.add(gl)}
+    var sl=spot(W*2.2,H*2.3,.4,tone.light);sl.position.set(0,H*.4,.008);g.add(sl);place(g,pos.x,y,pos.z,pos.n);exDepth(r,p.s,p.a,y,W,H);
+    addInter(pos.x,pos.z,pos.n,3.8,'View',(o.kick||'Chapter '+c.num)+' · coming soon',function(){toast('Chapter '+c.num+' · The photographs are veiled until the chapter is published.')},{y:y,w:W+.16,h:H+.16});
+    return g}
+  /* approved magazine copy, set as a quiet wall text beside the veils */
+  function exVeilText(r,w,a,y,c){exSignL(r,w,a,y,3.6,2.9,function(x,W,H){exBg(x,W,H);var L=W*.1;
+    exK(x,'Chapter '+c.num+' · The Photography',L,H*.16,H*.046,EX.vio);
+    exT(x,'Coming Soon',L,H*.38,H*.15);exRule(x,L,H*.46,H*.08,H*.008,'#6b6760');
+    exI(x,'Understand the Why.',L,H*.6,H*.07,'#e6e1d8');
+    if(c.progress)exW(x,c.progress,L,H*.72,W*.84,H*.044,H*.062,'400 '+Math.round(H*.044)+'px Inter','#d9d5cd');
+    exK(x,'Every Chapter Matters.',L,H*.93,H*.04,'#b3afa7')})}
   /* a box sized in the local frame (df along f, dl along l); solid adds a collider */
   function exBox(r,df,h,dl,mat,u,y,v,solid){var W=r.wing,p=wingPt(W,u,v),sx=Math.abs(W.f[0])*df+Math.abs(W.l[0])*dl,sz=Math.abs(W.f[1])*df+Math.abs(W.l[1])*dl;
     var m=box(sx,h,sz,mat,p.x,y,p.z);if(solid)col(p.x-sx/2-.04,p.x+sx/2+.04,p.z-sz/2-.04,p.z+sz/2+.04);return m}
@@ -106,7 +138,7 @@
     var t=exL(r,'u1',-2.4),tp=onWall(r,t.s,t.a);exTitleLight(r,tp,6.4,4.2,3.1,tone);floorGlow(tp.x+NV[tp.n][0]*1.1,tp.z+NV[tp.n][1]*1.1,r.wing.f[0]?2.2:6.4,r.wing.f[0]?6.4:2.2,0x6e42a3,.4);
     /* hero image: the first assigned photograph, or a designed plate */
     var mine=PHOTOS.filter(function(p){return SITE.photosOnWalls!==false&&p.chapter===c.slug});
-    if(mine[0])exHangL(mine[0].id,r,'v0',5,2.6,mine[0].h>mine[0].w?3.3:2.6);else exPlateL(r,'v0',5,2.6,3.8,2.6,c);
+    if(mine[0])exHangL(mine[0].id,r,'v0',5,2.6,mine[0].h>mine[0].w?3.3:2.6);else exVeilL(r,'v0',5,2.6,3.6,2.5,c,{kick:'Chapter '+c.num+' · Plate I',line:'Understand the Why.'});
     /* wayfinding: what the wing holds */
     exSignL(r,'v1',5.2,2.5,3.2,2.6,function(x,W,H){exBg(x,W,H);var L=W*.1;exK(x,'In this chapter',L,H*.16,H*.05);
       ['The Photography','The Story','The Conversation','The Magazine'].forEach(function(s,i){var y=H*(.36+i*.17);exK(x,['I','II','III','IV'][i],L,y,H*.045,EX.vio);exT(x,s,L+W*.14,y+H*.012,H*.085)})});
@@ -118,14 +150,22 @@
     function sz(p,big){return p.h>p.w?(big?3.1:2.6):(big?2.5:2.1)}
     function next(){return mine[k++]||null}
     exAccent(r,'u1',-6.5,1.2,tone);
+    if(!mine.length){
+      /* nothing to hang yet: three veiled installations and one wall of copy, instead of rows of blanks */
+      exVeilL(r,'u1',-2.6,2.7,2.7,3.5,c,{kick:'Plate I',line:'Understand the Why.'});
+      exVeilL(r,'v0',20.6,2.55,3.8,2.5,c,{kick:'Plates II – IV'});
+      exVeilL(r,'v1',24.5,2.55,2.0,2.7,c,{kick:'Plate V'});
+      exVeilText(r,'v1',17.2,2.5,c);
+    }else{
     /* the focal wall, straight ahead on entering */
-    var p=next();if(p)exHangL(p.id,r,'u1',-2.6,2.65,sz(p,true));else exPlateL(r,'u1',-2.6,2.65,2.4,3.1,c);
-    /* a diptych on the long wall */
-    var a=next(),b=next(),hd=a&&b?Math.min(sz(a),sz(b)):a?sz(a):b?sz(b):2.4,wa=a?hd*a.w/a.h:1.8,wb=b?hd*b.w/b.h:1.8,gap=1.1,tot=wa+wb+gap,c0=20.6,ua=c0-tot/2+wa/2,ub=c0+tot/2-wb/2;
-    if(a)exHangL(a.id,r,'v0',ua,2.5,hd);else exPlateL(r,'v0',ua,2.5,1.8,hd,c);
-    if(b)exHangL(b.id,r,'v0',ub,2.5,hd);else exPlateL(r,'v0',ub,2.5,1.8,hd,c);
-    /* singles */
-    [['v1',17],['v1',24.5],['v0',27.5]].forEach(function(s){var q=next();if(q)exHangL(q.id,r,s[0],s[1],2.5,sz(q));else exPlateL(r,s[0],s[1],2.5,1.8,2.4,c)});
+      var p=next();if(p)exHangL(p.id,r,'u1',-2.6,2.65,sz(p,true));else exPlateL(r,'u1',-2.6,2.65,2.4,3.1,c);
+      /* a diptych on the long wall */
+      var a=next(),b=next(),hd=a&&b?Math.min(sz(a),sz(b)):a?sz(a):b?sz(b):2.4,wa=a?hd*a.w/a.h:1.8,wb=b?hd*b.w/b.h:1.8,gap=1.1,tot=wa+wb+gap,c0=20.6,ua=c0-tot/2+wa/2,ub=c0+tot/2-wb/2;
+      if(a)exHangL(a.id,r,'v0',ua,2.5,hd);else exPlateL(r,'v0',ua,2.5,1.8,hd,c);
+      if(b)exHangL(b.id,r,'v0',ub,2.5,hd);else exPlateL(r,'v0',ub,2.5,1.8,hd,c);
+      /* singles */
+      [['v1',17],['v1',24.5],['v0',27.5]].forEach(function(s){var q=next();if(q)exHangL(q.id,r,s[0],s[1],2.5,sz(q));else exPlateL(r,s[0],s[1],2.5,1.8,2.4,c)});
+    }
     /* section title, beside the entrance */
     exSignL(r,'v0',13.9,2.5,3.6,1.6,function(x,W,H){exBg(x,W,H);var L=W*.09;exK(x,'I',L,H*.24,H*.07,EX.vio);exT(x,'The Photography',L,H*.56,H*.18);exK(x,'TESTAMENTS photography',L,H*.82,H*.06)});
     /* a bench facing the diptych */
@@ -146,7 +186,7 @@
         exW(x,q[1],L,H*.37,W*.78,H*.12,H*.15);
         exRule(x,L,H*.72,H*.08,H*.008,'#6b6760');
         exI(x,'The answer, on release.',L,H*.86,H*.058,'#e2ddd4')},
-        {act:function(){toast('Question '+q[0]+'. '+who(c)+'’s answer is published with the chapter.')},label:'Question '+q[0],r:7,tint:tone.light})});
+        {act:function(){toast('Question '+q[0]+'. '+(who(c)?who(c)+'’s answer':'The answer')+' is published with the chapter.')},label:'Question '+q[0],r:7,tint:tone.light})});
     exSignL(r,'u0',-4.2,2.8,5,2.2,function(x,W,H){exBg(x,W,H);var L=W*.08;exK(x,'II',L,H*.22,H*.08,EX.vio);exT(x,'The Story',L,H*.5,H*.2);exI(x,'Eighteen questions in five parts.',L,H*.72,H*.075,'#d9d5cd');exK(x,'Answers on release',L,H*.88,H*.055)});
     exBox(r,3,.46,.7,MAT.bench,38.6,.23,-.8,true);
   }

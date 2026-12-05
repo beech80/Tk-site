@@ -222,11 +222,42 @@
     LK.sky.frustumCulled=false;LK.sky.renderOrder=1000;scene.add(LK.sky);
     LK.moon=new T.DirectionalLight(0xa9b8dd,0);LK.moon.position.copy(md).multiplyScalar(60);scene.add(LK.moon);scene.add(LK.moon.target);
 
-    /* key light on the monument (medium/high); shadows only on high */
-    if(tier!=='low'){var mono=null;scene.traverse(function(o){if(o.isMesh&&o.material===MAT.mono)mono=o});
-      if(mono){var kl=new T.SpotLight(0xfff0e0,.7,18,.3,.9,2);kl.position.set(0,9.6,-14.2);kl.target.position.set(0,2.4,-20.2);scene.add(kl);scene.add(kl.target);
-        if(tier==='high'){R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;kl.castShadow=true;kl.shadow.mapSize.set(1024,1024);kl.shadow.camera.near=2;kl.shadow.camera.far=16;kl.shadow.bias=-.0006;kl.shadow.radius=3;mono.castShadow=true;
-          scene.traverse(function(o){if(o.isMesh&&(o.material===MAT.floor||o.material===MAT.bench))o.receiveShadow=true})}}}
+    /* key light on the monument (desktop) */
+    if(lookTier()!=='low'){var mono=null;scene.traverse(function(o){if(o.isMesh&&o.material===MAT.mono)mono=o});
+      if(mono){var kl=new T.SpotLight(0xfff0e0,.7,18,.3,.9,2);kl.position.set(0,9.6,-14.2);kl.target.position.set(0,2.4,-20.2);scene.add(kl);scene.add(kl.target);LK.monoKey=kl}}
+    lookShadows(mono);
+  }
+
+  /* ---------- real-time soft shadows (desktop only): a handful of PCFSoft spot lights over the
+     monument and each room's furniture. The galleries are static, so each shadow map is drawn
+     once (autoUpdate off) and redrawn only when new props stream in: near-zero per-frame cost. ---------- */
+  function lookShadows(mono){
+    if(coarse||lookTier()==='low')return;
+    R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=true;
+    var hi=lookTier()==='high',MS=hi?2048:1024;LK.shadowLights=[];
+    function cfg(l,near,far,bias){l.castShadow=true;l.shadow.mapSize.set(MS,MS);l.shadow.camera.near=near;l.shadow.camera.far=far;l.shadow.bias=bias;l.shadow.normalBias=.02;l.shadow.autoUpdate=false;l.shadow.needsUpdate=true;LK.shadowLights.push(l)}
+    if(LK.monoKey&&mono){cfg(LK.monoKey,2,18,-.0005);mono.castShadow=true;mono.receiveShadow=true}
+    /* furniture clusters per room */
+    var by={};scene.traverse(function(o){if(!o.isMesh||!(o.material===MAT.bench||o.material===MAT.ped||o.material===MAT.mono))return;o.castShadow=true;o.receiveShadow=true;
+      var r=roomAt(o.position.x,o.position.z);if(!r||r.cor||r.dark||r.id==='lobby'||r.id==='vestibule')return;
+      if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();var b=new T.Box3().copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+      (by[r.id]=by[r.id]||{r:r,b:new T.Box3()}).b.union(b)});
+    Object.keys(by).forEach(function(id){var e=by[id],r=e.r,b=e.b,cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2,
+      ext=Math.max(b.max.x-b.min.x,b.max.z-b.min.z)/2+1.6,y=r.h-.3,wh=!!r.white;
+      /* offset the key a little toward the room centre-front so shadows fall back and read as sculpted */
+      var px=cx+((r.x1+r.x2)/2-cx)*.25,pz=cz+.9;
+      var l=new T.SpotLight(wh?0xfff6ec:0xffe9d2,wh?.32:.5,y*3,Math.min(.95,Math.max(.4,Math.atan(ext/y))),.85,1.4);
+      l.position.set(px,y,pz);l.target.position.set(cx,0,cz);scene.add(l,l.target);cfg(l,.5,y*2.2,-.0008)});
+    /* receivers: floors, plaza, furniture; walls only near the floor matter, skip them (cheaper) */
+    scene.traverse(function(o){if(o.isMesh&&(o.material===MAT.floor||o.material===MAT.ground||o.material===MAT.path||o.material===MAT.bench||o.material===MAT.ped))o.receiveShadow=true});
+    LK.shBase=scene.children.length;LK.shTick=0;LK.shFrames=3;
+  }
+  /* props stream in near the player: make them cast/receive and refresh the shadow maps once */
+  function lookShadowProps(){
+    var ch=scene.children,add=false,av=(typeof PL!=='undefined'&&PL)?PL.av:null;
+    for(var i=LK.shBase;i<ch.length;i++){var g=ch[i];if(g.lkSh||g===av||g.isLight||!g.isObject3D)continue;g.lkSh=1;
+      g.traverse(function(m){if(m.isMesh&&m.material&&m.material.isMeshStandardMaterial&&!m.material.transparent&&m.material.blending===T.NormalBlending){m.castShadow=true;m.receiveShadow=true;m.material.needsUpdate=true;add=true}})}
+    LK.shBase=ch.length;if(add)LK.shFrames=2;
   }
 
   /* ---------- fake ambient occlusion: baked contact darkening where walls meet the floor,
@@ -258,10 +289,18 @@
     for(var i=0;i<LK.vols.length;i++)LK.vols[i].uniforms.uT.value=LK.t;
     if(LK.dust){LK.dust.visible=!S.reduced&&cam.position.z<-3;LK.dust.material.uniforms.uT.value=LK.t;LK.dust.material.uniforms.uPx.value=(LK.h||R.domElement.height)/(2*Math.tan(cam.fov*Math.PI/360))}
     if(LK.sky)LK.sky.position.copy(cam.position);
+    if(LK.shadowLights){if(++LK.shTick%45===0)lookShadowProps();
+      if(LK.shFrames>0){LK.shFrames--;LK.shadowLights.forEach(function(l){l.shadow.needsUpdate=true})}}
+    if(!coarse&&LK.tier!=='low'&&typeof curRoom!=='undefined'&&curRoom){var ex=LK_EXP[curRoom.id]||(cam.position.z>0?1.16:1.1),tn=LK_TINT[curRoom.id]||LK_TINT._;
+      R.toneMappingExposure+=(ex-R.toneMappingExposure)*Math.min(1,raw*1.5);for(var q=0,kq=Math.min(1,raw*1.5);q<3;q++)LK.tint[q]+=(tn[q]-LK.tint[q])*kq}
     if(LK.moon){var want=cam.position.z>-1?.32:0;LK.moon.intensity+=(want-LK.moon.intensity)*Math.min(1,raw*2)}
   }
 
   /* ---------- post-processing ---------- */
+  /* per-room exposure and grade (desktop): white About room pulled down, dark rooms opened up */
+  var LK_EXP={lobby:1.06,vestibule:1.12,about:.96,process:1.14,library:1.16,shop:1.12};
+  var LK_TINT={_:[0,0,0],lobby:[-.004,-.002,.008],about:[.004,.002,-.004],library:[.008,.003,-.006],shop:[.006,.003,-.004],process:[-.002,0,.004]};
+  LK.tint=[0,0,0];
   var LK_VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
   function lookPostInit(){
     var caps=R.capabilities,ex=R.extensions;
@@ -272,7 +311,7 @@
       {tSrc:{value:null},uTx:{value:new T.Vector2()},uThr:{value:1.25},uKnee:{value:.25}});
     LK.mBlur=sm('uniform sampler2D tSrc;uniform vec2 uDir;varying vec2 vUv;\nvoid main(){vec3 c=texture2D(tSrc,vUv).rgb*.227027;c+=(texture2D(tSrc,vUv+uDir*1.3846).rgb+texture2D(tSrc,vUv-uDir*1.3846).rgb)*.316216;c+=(texture2D(tSrc,vUv+uDir*3.2308).rgb+texture2D(tSrc,vUv-uDir*3.2308).rgb)*.070270;gl_FragColor=vec4(c,1.0);}',
       {tSrc:{value:null},uDir:{value:new T.Vector2()}});
-    LK.mFinal=sm(['uniform sampler2D tScene;uniform sampler2D tB1;uniform sampler2D tB2;uniform float uB1;uniform float uB2;uniform float uExp;uniform float uVig;uniform float uGrain;uniform float uCA;uniform float uT;uniform vec2 uAsp;varying vec2 vUv;',
+    LK.mFinal=sm(['uniform sampler2D tScene;uniform sampler2D tB1;uniform sampler2D tB2;uniform float uB1;uniform float uB2;uniform float uExp;uniform float uVig;uniform float uGrain;uniform float uCA;uniform float uT;uniform vec2 uAsp;uniform vec3 uTint;varying vec2 vUv;',
       'vec3 RRT(vec3 v){vec3 a=v*(v+.0245786)-.000090537;vec3 b=v*(.983729*v+.4329510)+.238081;return a/b;}',
       'vec3 aces(vec3 c){const mat3 I=mat3(vec3(.59719,.07600,.02840),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777));const mat3 O=mat3(vec3(1.60475,-.10208,-.00327),vec3(-.53108,1.10813,-.07276),vec3(-.07367,-.00605,1.07602));c*=uExp/.6;c=I*c;c=RRT(c);c=O*c;return clamp(c,0.0,1.0);}',
       'vec3 srgb(vec3 c){return mix(pow(c,vec3(.41666))*1.055-.055,c*12.92,vec3(lessThanEqual(c,vec3(.0031308))));}',
@@ -283,13 +322,13 @@
       ' float v=length(d*uAsp);c*=1.0-uVig*smoothstep(.35,1.0,v);',
       ' c=aces(c);',
       ' float Lg=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(Lg),c,1.06),0.0);',
-      ' c+=vec3(-.006,-.001,.010)*(1.0-smoothstep(0.0,.18,Lg))+vec3(.016,.006,-.012)*smoothstep(.25,.9,Lg);',
+      ' c+=uTint*(1.0-smoothstep(.05,.6,Lg))+vec3(-.006,-.001,.010)*(1.0-smoothstep(0.0,.18,Lg))+vec3(.016,.006,-.012)*smoothstep(.25,.9,Lg);',
       ' c=srgb(clamp(c,0.0,1.0));c=mix(c,c*c*(3.0-2.0*c),.14);',
       ' vec2 fc=gl_FragCoord.xy;float n1=hs(fc+fract(uT*7.13)*97.0),n2=hs(fc.yx+fract(uT*3.71)*61.0);',
       ' c+=(n1+n2-1.0)/255.0;',
       ' if(uGrain>0.0){float L=dot(c,vec3(.299,.587,.114));c+=(n1-.5)*uGrain*(1.0-L*.7);}',
       ' gl_FragColor=vec4(c,1.0);}'].join('\n'),
-      {tScene:{value:null},tB1:{value:null},tB2:{value:null},uB1:{value:.3},uB2:{value:0},uExp:{value:1.1},uVig:{value:.22},uGrain:{value:0},uCA:{value:0},uT:{value:0},uAsp:{value:new T.Vector2(1,1)}});
+      {tScene:{value:null},tB1:{value:null},tB2:{value:null},uB1:{value:.3},uB2:{value:0},uExp:{value:1.1},uVig:{value:.22},uGrain:{value:0},uCA:{value:0},uT:{value:0},uAsp:{value:new T.Vector2(1,1)},uTint:{value:new T.Vector3()}});
   }
   function lookTargets(w,h){
     ['rt','b1','b1b','b2','b2b'].forEach(function(k){if(LK[k]){LK[k].dispose();LK[k]=null}});
@@ -329,7 +368,7 @@
       if(hi){b.tSrc.value=LK.b1.texture;b.uTx.value.set(1/LK.b1.width,1/LK.b1.height);b.uThr.value=-1;lookPass(LK.mBright,LK.b2);lookBlur(LK.b2,LK.b2b,1);lookBlur(LK.b2,LK.b2b,2)}
       var f=LK.mFinal.uniforms;f.tScene.value=src;f.tB1.value=LK.b1.texture;f.tB2.value=hi?LK.b2.texture:null;
       f.uB1.value=hi?.22:.28;f.uB2.value=hi?.3:0;f.uExp.value=R.toneMappingExposure;f.uVig.value=hi?.26:.2;f.uGrain.value=S.reduced?0:(hi?.022:.012);f.uCA.value=0;f.uT.value=S.reduced?0:LK.t;
-      var asp=w/h;f.uAsp.value.set(Math.sqrt(asp),1/Math.sqrt(asp));
+      var asp=w/h;f.uAsp.value.set(Math.sqrt(asp),1/Math.sqrt(asp));f.uTint.value.fromArray(LK.tint);
       lookPass(LK.mFinal,null);
     }catch(e){console.warn('look: post disabled',e);LK.broken=true;LK.post=false;R.toneMapping=T.ACESFilmicToneMapping;R.setRenderTarget(null);R.render(scene,cam)}
   }

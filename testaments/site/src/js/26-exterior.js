@@ -174,6 +174,14 @@
     stone.bx(-PW-.5,-PW,0,.55,-.5,34,0,6);stone.bx(PW,PW+.5,0,.55,-.5,34,0,6);stone.bx(-PW-.5,PW+.5,0,.55,33.5,34,0,6);
     col(-PW-1,-PW,-1,34);col(PW,PW+1,-1,34);col(-PW-1,PW+1,33.5,34.5);
 
+    /* ----- hero night read: a crisp parapet light line, rhythmic light slots in the wings, a faint horizon glow behind the silhouette ----- */
+    lamp.bx(-16,16,HC-.04,HC,FZ+.01,FZ+.04);glowB.quad(32,1.4,0,HC-.7,FZ+.05,0,0,archCol(WARM,.08));
+    lamp.bx(bx1,-16.6,HW-.04,HW,WZ+.01,WZ+.04);lamp.bx(16.6,bx2,HW-.04,HW,WZ+.01,WZ+.04);
+    [-1,1].forEach(function(s){for(var x=22.5;x<bx2-2;x+=6){dark.bx(s*x-.18,s*x+.18,1.2,HW-1.4,WZ-.02,WZ+.03);
+      lamp.bx(s*x-.03,s*x+.03,1.3,HW-1.5,WZ+.03,WZ+.05);spotB.quad(1.2,HW-2.4,s*x,(HW-.2)/2,WZ+.06,0,0,archCol(WARM,.22),0)}});
+    var hzT=ctex(16,128,function(c,W,H){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.7,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,1)');c.fillStyle=g;c.fillRect(0,0,W,H)});
+    var hzn=new T.Mesh(new T.PlaneGeometry(260,26),new T.MeshBasicMaterial({map:hzT,color:0x2a2440,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false}));hzn.position.set(0,11,bz-40);scene.add(hzn);
+
     var stM=stone.mesh(A.clad);refl.push(stM);pave.mesh(A.pave);dark.mesh(A.dark);var brM=bronze.mesh(A.bronze);var lmM=lamp.mesh(MAT.lamp);refl.push(lmM);
     var spM=spotB.mesh(A.spotV);
 

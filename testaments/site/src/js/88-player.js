@@ -39,17 +39,35 @@
 
   /* ---------- the mannequin ---------- */
   function plAvatar(){
-    var g=new T.Group(),m=new T.MeshStandardMaterial({color:0x2a2830,roughness:.38,metalness:.15}),
-        j=new T.MeshStandardMaterial({color:0x6e42a3,roughness:.4,emissive:0x2a1650,emissiveIntensity:.6});
-    function part(geo,mat,x,y,z,par){var o=new T.Mesh(geo,mat);o.position.set(x,y,z);(par||g).add(o);return o}
-    part(new T.SphereGeometry(.13,24,18),m,0,1.62,0);                                   /* head */
-    part(new T.CylinderGeometry(.05,.06,.12,12),m,0,1.47,0);                            /* neck */
-    var torso=part(new T.CylinderGeometry(.2,.15,.62,18),m,0,1.12,0);torso.scale.z=.62; /* torso */
-    part(new T.CylinderGeometry(.16,.17,.16,18),m,0,.78,0).scale.z=.7;                  /* hips */
-    part(new T.TorusGeometry(.17,.012,6,32),j,0,.86,0).rotation.x=Math.PI/2;            /* a purple belt line */
-    function limb(x,y,len,r){var piv=new T.Group();piv.position.set(x,y,0);g.add(piv);
-      part(new T.CylinderGeometry(r,r*.8,len,12),m,0,-len/2,0,piv);part(new T.SphereGeometry(r*1.05,12,10),m,0,0,0,piv);return piv}
-    PL.limbs={la:limb(-.26,1.38,.62,.05),ra:limb(.26,1.38,.62,.05),ll:limb(-.1,.74,.74,.075),rl:limb(.1,.74,.74,.075)};
+    /* a gallery mannequin: lathed, softly faceted shell, matte charcoal, a thin violet seam at the joints.
+       Pivots: hips / knees / shoulders / elbows; PL.limbs.ra is the right shoulder (hand ~.62 below it). */
+    var g=new T.Group(),m=new T.MeshStandardMaterial({color:0x2b2a30,roughness:.62,metalness:.05}),
+        j=new T.MeshStandardMaterial({color:0x3e2d5c,roughness:.55,metalness:.1,emissive:0x2a1650,emissiveIntensity:.18}),
+        lo=coarse?14:28;
+    function lathe(pts,mat,par,y,sz){var v=pts.map(function(p){return new T.Vector2(p[0],p[1])});
+      var o=new T.Mesh(new T.LatheGeometry(v,lo),mat||m);o.position.y=y||0;if(sz)o.scale.z=sz;(par||g).add(o);return o}
+    function ball(r,mat,par,x,y,z){var o=new T.Mesh(new T.SphereGeometry(r,lo,Math.max(8,lo/2)),mat||m);o.position.set(x||0,y||0,z||0);par.add(o);return o}
+    function piv(par,x,y,z){var p=new T.Group();p.position.set(x,y,z||0);par.add(p);return p}
+    /* tapered segment hanging down from its pivot: radius r0 at top to r1 at len, rounded ends */
+    function seg(par,len,r0,r1,sz){var n=8,pts=[[0,0]];for(var i=0;i<=n;i++){var t=i/n,r=r0+(r1-r0)*t,b=Math.sin(Math.PI*t)*.12*(r0+r1)/2;
+        var e=t<.08?Math.sqrt(t/.08):t>.92?Math.sqrt((1-t)/.08):1;pts.push([(r+b)*(.35+.65*e),-len*t])}pts.push([0,-len]);
+      return lathe(pts.reverse().map(function(p){return p}),m,par,0,sz)}
+    var HIP=.93,pel=piv(g,0,HIP,0);PL.pel=pel;
+    /* pelvis + abdomen + chest in one lathe profile (y relative to hip line) */
+    lathe([[0,-.1],[.1,-.09],[.155,-.04],[.165,.04],[.14,.16],[.13,.24],[.15,.34],[.18,.44],[.19,.5],[.17,.56],[.1,.6],[.055,.62],[0,.62]],m,pel,0,.66);
+    lathe([[.142,.235],[.146,.25],[.142,.265]].map(function(p){return[p[0]*1.01,p[1]]}),j,pel,0,.68);   /* violet waist seam */
+    var neck=piv(pel,0,.6,0);lathe([[0,0],[.05,0],[.044,.07],[.046,.12],[0,.12]],m,neck);
+    var head=piv(neck,0,.12,.01);PL.head=head;
+    lathe([[0,-.02],[.045,-.01],[.075,.04],[.092,.11],[.095,.17],[.085,.23],[.055,.27],[0,.285]],m,head,0,1.12).rotation.x=-.08;
+    /* shoulders: a soft yoke ball, then upper arm, elbow, forearm, hand */
+    function arm(sd){var sh=piv(pel,sd*.205,.5,0);ball(.052,j,sh);seg(sh,.29,.048,.036);
+      var el=piv(sh,0,-.29,0);ball(.037,j,el);seg(el,.26,.036,.027);
+      var hd=piv(el,0,-.26,0);lathe([[0,0],[.028,-.01],[.034,-.05],[.026,-.085],[0,-.095]],m,hd,0,.55);sh.el=el;return sh}
+    function leg(sd){var hp=piv(pel,sd*.09,-.02,0);ball(.07,m,hp);seg(hp,.44,.078,.05);
+      var kn=piv(hp,0,-.44,0);ball(.05,j,kn);seg(kn,.43,.05,.032);
+      var an=piv(kn,0,-.43,0);ball(.033,m,an);var ft=lathe([[0,0],[.035,.01],[.04,.06],[.03,.15],[0,.17]],m,an,-.04,.0);ft.rotation.x=Math.PI/2;ft.scale.set(1,1,.6);ft.position.set(0,-.04,-.03);
+      hp.kn=kn;hp.an=an;return hp}
+    PL.limbs={la:arm(-1),ra:arm(1),ll:leg(-1),rl:leg(1)};
     g.traverse(function(o){if(o.isMesh)o.castShadow=false});g.visible=false;scene.add(g);PL.av=g;
   }
 
@@ -164,9 +182,16 @@
     /* third person blend */
     PL.tp+=((PL.third&&mode!=='intro'&&mode!=='anim'?1:0)-PL.tp)*Math.min(1,dt*(S.reduced?20:5));
     var av=PL.av;av.visible=PL.tp>.05;
-    if(av.visible){av.position.set(P.x,PL.seat?-.38+(PL.seat.h||0):0,P.z);av.rotation.y=P.yaw+Math.PI;
-      var sp2=Math.hypot(P.vx,P.vz);PL.swing+=dt*sp2*2.9;var amp=Math.min(1,sp2/3)*.55,s=Math.sin(PL.swing)*amp,L=PL.limbs;
-      if(PL.seat){L.ll.rotation.x=L.rl.rotation.x=-1.45;L.la.rotation.x=L.ra.rotation.x=-.5}else{L.ll.rotation.x=s;L.rl.rotation.x=-s;L.la.rotation.x=-s*.8;L.ra.rotation.x=s*.8}}
+    if(av.visible){var st=PL.seat,L=PL.limbs,sp2=Math.hypot(P.vx,P.vz);av.position.set(P.x,st?-.46+(st.h||0):0,P.z);av.rotation.y=P.yaw+Math.PI;
+      PL.swing+=dt*sp2*2.6;var w=st?0:Math.min(1,sp2/2.5),ph=PL.swing,s=Math.sin(ph),c2=Math.cos(ph),cup=typeof COF!=='undefined'&&COF.has;
+      PL.seatK=(PL.seatK||0)+((st?1:0)-(PL.seatK||0))*Math.min(1,dt*6);var q=PL.seatK,br=Math.sin((PL.br=(PL.br||0)+dt)*1.6)*.012;
+      /* walk: thigh swing, knee bends on the passing (swing) phase, a little bob and counter-rotation */
+      function lg(l,p){var sw=Math.sin(p)*.5*w,kn=Math.max(0,Math.sin(p+1.3))*.85*w+.04;
+        l.rotation.x=sw*(1-q)-1.52*q;l.kn.rotation.x=kn*(1-q)+1.5*q;l.an.rotation.x=(-sw*.4-kn*.3)*(1-q)}
+      lg(L.ll,ph);lg(L.rl,ph+Math.PI);
+      function ar(a,p,hold){a.rotation.x=(-Math.sin(p)*.42*w)*(1-q)-.35*q;a.rotation.z=(a===L.la?-1:1)*(.07-.04*q);a.el.rotation.x=hold?0:-(.18+.3*w*(.5+.5*Math.sin(-p+.4)))*(1-q)-1.0*q}
+      ar(L.la,ph+Math.PI);ar(L.ra,ph,cup);
+      PL.pel.position.y=.93+(Math.abs(c2)*.035-.02)*w*(1-q)+br*.3;PL.pel.rotation.y=s*.08*w;PL.pel.rotation.x=.04*w-.05*q+br;PL.head.rotation.x=.05*q-br}
     /* camera: lowered when seated; pulled behind the shoulder in third person, never through a wall */
     var k2=1,dist=3.1*PL.tp,hx=Math.sin(P.yaw),hz=Math.cos(P.yaw),ox=hx*dist,oz=hz*dist;
     if(dist>.01){var k=1;for(var t=.25;t<=1.001;t+=.125){var px=P.x+ox*t,pz=P.z+oz*t;for(var i=0;i<cols.length;i++){var c=cols[i];if(!c.off&&px>c.x1-.25&&px<c.x2+.25&&pz>c.z1-.25&&pz<c.z2+.25){k=Math.min(k,t-.15);break}}if(k<1)break}
