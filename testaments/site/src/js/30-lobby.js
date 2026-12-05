@@ -123,7 +123,7 @@
         while(y<Hh){x+=(r()-.5)*14+Math.sin(y*.008+v)*9;y+=18+r()*24;c.lineTo(x,y)}c.stroke()}
       c.filter&&(c.filter='blur(2px)');c.drawImage(c.canvas,0,0);c.filter='none';c.globalCompositeOperation='screen';for(var v2=0;v2<14;v2++){var x2=r()*W,y2=0;c.strokeStyle='rgba(255,236,200,'+(.08+r()*.18)+')';c.lineWidth=1+r()*2;c.beginPath();c.moveTo(x2,y2);while(y2<Hh){x2+=(r()-.5)*30;y2+=10+r()*16;c.lineTo(x2,y2)}c.stroke()}
       c.globalCompositeOperation='source-over';var e=c.createLinearGradient(0,0,0,Hh);e.addColorStop(0,'rgba(0,0,0,.35)');e.addColorStop(.12,'rgba(0,0,0,0)');e.addColorStop(.88,'rgba(0,0,0,0)');e.addColorStop(1,'rgba(0,0,0,.45)');c.fillStyle=e;c.fillRect(0,0,W,Hh)});
-    var onyxM=new T.MeshBasicMaterial({map:onyxT,color:lobHi?0xb9a690:0xa89480});
+    var onyxM=new T.MeshBasicMaterial({map:onyxT,color:lobHi?0xa09282:0x948676});
     function lobNiche(side,at,word){var NW=3.6,NY1=.9,NY2=4.3,fr=.32,dp=.34,hw=NW/2,p=onWall(L,side,at),nx=NV[p.n][0],nz=NV[p.n][1],alongX=side==='n'||side==='s';
       /* stone surround and a deep dark reveal */
       lobW(side,at-hw-fr,at-hw,0,NY2+fr,0,dp,stoneB,6);lobW(side,at+hw,at+hw+fr,0,NY2+fr,0,dp,stoneB,6);lobW(side,at-hw-fr,at+hw+fr,NY2,NY2+fr,0,dp,stoneB,6);
@@ -138,7 +138,7 @@
       [-1,1].forEach(function(s){var a1=s<0?at-hw-fr-1.5:at+hw+fr,a2=a1+1.5;
         lobW(side,a1,a2,0,.12,0,.14,darkB);lobFlutes(side,a1,a2,.12,NY2+fr,.02,.075);
         var lx=s<0?a1:a2;lobW(side,lx-.012,lx+.012,.12,NY2+fr,0,.03,lampB);
-        if(alongX)washB.quad(.5,NY2,lx,NY2/2+.2,p.z+nz*.05,0,ROT[p.n],archCol(WARM,.1));else washB.quad(.5,NY2,p.x+nx*.05,NY2/2+.2,lx,0,ROT[p.n],archCol(WARM,.1))});
+        if(alongX)washB.quad(.5,NY2,lx,NY2/2+.2,p.z+nz*.05,0,ROT[p.n],archCol(WARM,.05));else washB.quad(.5,NY2,p.x+nx*.05,NY2/2+.2,lx,0,ROT[p.n],archCol(WARM,.05))});
       /* a brand word cut small into the bronze plinth lip */
       if(word){var tw=archText(2.6,.22,function(c,W,Hh){c.fillStyle='#e8dcc8';c.font='600 '+Math.round(Hh*.5)+'px Inter';sp(c,word,W/2,Hh*.68,Math.round(Hh*.32))},600);
         place(tw,p.x+nx*(dp+.012),NY1-.36,p.z+nz*(dp+.012),p.n);scene.add(tw)}}
