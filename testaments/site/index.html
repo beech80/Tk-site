@@ -1151,6 +1151,9 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
 
   /* ---------- canvas drawing ---------- */
   var CTEX_SIDE=coarse?2048:4096,CTEX_AREA=coarse?3e6:6e6;
+  /* phones: keep GPU memory low (Safari drops the whole 3D view when a page uses too much) */
+  function texShrink(t,max){if(!coarse||!t||t.__shr)return t;var im=t.image;if(!im||!im.width){return t}t.__shr=1;var w=im.width,h=im.height,k=Math.min(1,max/Math.max(w,h));if(k>=1)return t;
+    var c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);t.image=c;t.needsUpdate=true;return t}
   function ctex(w,h,fn){var k=Math.min(1,CTEX_SIDE/Math.max(w,h),Math.sqrt(CTEX_AREA/(w*h)));var c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));var x=c.getContext('2d');if(!x)throw new Error('canvas '+w+'x'+h+' unavailable');var fd=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font'),fmin=Math.min(w,h)*.068;x.__W=w;Object.defineProperty(x,'font',{get:function(){return fd.get.call(x)},set:function(v){if(!x.__fit)v=String(v).replace(/(\d+(?:\.\d+)?)px(?=[^"]*(Inter|Bodoni))/,function(m,n,fam){return Math.max(+n,fam==='Inter'?fmin:fmin*1.05).toFixed(1)+'px'});if(!coarse||x.__plain){fd.set.call(x,v);return}fd.set.call(x,String(v).replace(/\b(300|400)\b(?=[^"]*"Bodoni)/,'600').replace(/\b(300|400)\b(?=[^"]*Inter)/,'500'))}});if(k<1)x.scale(c.width/w,c.height/h);var ofT=x.fillText.bind(x);x.fillText=function(t,px,py,mw){ofT(t,px,py,mw);var m=/(\d+(?:\.\d+)?)px/.exec(x.font),fs=m?+m[1]:20;if(!x.__plain&&(/Bodoni/.test(x.font)||fs<40)){x.save();x.strokeStyle=x.fillStyle;x.lineJoin='round';x.lineWidth=fs*(coarse?.035:.018);x.strokeText(t,px,py,mw);x.restore()}};fn(x,w,h);var t=new T.CanvasTexture(c);if(coarse)t.onUpdate=function(){c.width=c.height=1};t.encoding=T.sRGBEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t}
   function sp(x,s,cx,y,gap,align){var ws=s.split('').map(function(ch){return x.measureText(ch).width}),tot=ws.reduce(function(a,b){return a+b},0)+gap*(s.length-1);var LW=x.__W;if(LW){var room=align==='left'?LW*.96-cx:align==='right'?cx-LW*.04:Math.min(cx,LW-cx)*2*.96;if(room>0&&tot>room){var f=room/tot,fs=x.font,m=/(\d+(?:\.\d+)?)px/.exec(fs);x.__fit=1;if(m)x.font=fs.replace(m[0],(+m[1]*f).toFixed(1)+'px');x.__fit=0;gap*=f;ws=s.split('').map(function(ch){return x.measureText(ch).width});tot=ws.reduce(function(a,b){return a+b},0)+gap*(s.length-1)}}var px=align==='left'?cx:align==='right'?cx-tot:cx-tot/2;x.textAlign='left';s.split('').forEach(function(ch,i){x.fillText(ch,px,y);px+=ws[i]+gap})}
   function wrap(x,t,px,y,maxW,lh){var words=String(t).split(' '),line='';x.textAlign='left';words.forEach(function(w){if(line&&x.measureText(line+w).width>maxW){x.fillText(line.trim(),px,y);line='';y+=lh}line+=w+' '});x.fillText(line.trim(),px,y);return y}
@@ -1473,6 +1476,8 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
   function build(){
     T=window.THREE;
     R=new T.WebGLRenderer({canvas:canvas,antialias:!coarse,powerPreference:'high-performance'});
+    canvas.addEventListener('webglcontextlost',function(e){e.preventDefault();try{sessionStorage.setItem('tk.resume',JSON.stringify({x:P.x,z:P.z,yaw:P.yaw,t:Date.now()}))}catch(x){}
+      var l=$('load');if(l){l.hidden=false;var lt=$('loadTxt');if(lt)lt.textContent='Returning you to the gallery…'}setTimeout(function(){location.reload()},250)},false);
     if('useLegacyLights' in R)R.useLegacyLights=true;if(T.ColorManagement)T.ColorManagement.enabled=false;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;quality();
     scene=new T.Scene();scene.background=new T.Color(0x050507);scene.fog=new T.Fog(0x050507,16,75);
     cam=new T.PerspectiveCamera(68,1,.05,220);cam.rotation.order='YXZ';clock=new T.Clock();
@@ -1529,7 +1534,7 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
      A second, much larger sample breaks up tiling at distance. Chains onto any shader patch already on the material.
      p = {s:scale (repeats per metre), a:albedo strength, r:roughness strength, b:bump strength, m:diff mean, rm:rough mean} */
   var SCAN={tex:{}};
-  function scanTex(name){if(SCAN.tex[name])return SCAN.tex[name];var t=new T.TextureLoader().load('assets/surfaces/'+name+'.jpg');
+  function scanTex(name){if(SCAN.tex[name])return SCAN.tex[name];var t=new T.TextureLoader().load('assets/surfaces/'+name+'.jpg',function(tt){texShrink(tt,/_diff$/.test(name)?512:256)});
     t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());if(/_diff$/.test(name))t.encoding=T.sRGBEncoding;return SCAN.tex[name]=t}
   function scanApply(m,set,p){if(!m)return;
     var low=typeof S!=='undefined'&&(S.quality==='low'||(S.quality==='auto'&&typeof coarse!=='undefined'&&coarse));
@@ -3263,7 +3268,7 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
     function propsPlace(p){
       get(p[0],function(g){
         var o=g.scene.clone(true);o.position.set(p[1],p[6]||0,p[2]);o.rotation.y=p[3];o.scale.setScalar(p[4]);
-        o.traverse(function(m){if(!m.isMesh)return;m.material=m.material.clone();var mt=m.material;
+        o.traverse(function(m){if(!m.isMesh)return;m.material=m.material.clone();var mt=m.material;['map','normalMap','roughnessMap','metalnessMap','aoMap'].forEach(function(k){if(mt[k])texShrink(mt[k],k==='map'?512:256)});
           ['map','normalMap','roughnessMap','metalnessMap','aoMap'].forEach(function(k){if(mt[k])mt[k].anisotropy=low?1:Math.min(8,maxA)});
           mt.envMapIntensity=.6;if(low)mt.normalMap=null;
           m.castShadow=false;m.receiveShadow=false});
@@ -3718,6 +3723,13 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
   window.Museum.seated=function(){return !!(typeof PL!=='undefined'&&PL.seat)};
   window.Museum.aoView=function(on){if(LK.gtao){LK.gtao.output=on?5:0;return true}return LK.gtao};
   window.Museum.dbg=function(){return inter.filter(function(o){return Math.hypot(o.x-P.x,o.z-P.z)<4}).map(function(o){return [o.label,o.off,+o.x.toFixed(2),+o.z.toFixed(2),o.r,o.nx,o.nz,sightClear(P.x,P.z,o.x,o.z)]}).concat([['P',P.x.toFixed(2),P.z.toFixed(2),P.yaw.toFixed(2)]]).concat(cols.filter(function(c){return !c.off&&P.x>c.x1-1&&P.x<c.x2+1&&P.z>c.z1-1&&P.z<c.z2+1}).map(function(c){return ['col',c.x1.toFixed(2),c.x2.toFixed(2),c.z1.toFixed(2),c.z2.toFixed(2)]}))};
+
+  /* after a recovery reload: skip the film and intro, put the visitor back where they were */
+  (function(){var rs=null;try{rs=JSON.parse(sessionStorage.getItem('tk.resume')||'null');sessionStorage.removeItem('tk.resume')}catch(e){}
+    if(!rs||Date.now()-rs.t>120000)return;
+    setTimeout(function(){var b=$('enterBtn');if(b)b.click()},50);
+    var done=false;HOOKS.frame.push(function(){if(done)return;var gi=$('goIn');if(mode==='intro'&&gi&&!$('intro').hidden)gi.click();
+      if(mode==='play'){done=true;teleport(rs.x,rs.z,rs.yaw,true)}})})();
 })();
 </script>
 

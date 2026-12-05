@@ -6,7 +6,7 @@
      A second, much larger sample breaks up tiling at distance. Chains onto any shader patch already on the material.
      p = {s:scale (repeats per metre), a:albedo strength, r:roughness strength, b:bump strength, m:diff mean, rm:rough mean} */
   var SCAN={tex:{}};
-  function scanTex(name){if(SCAN.tex[name])return SCAN.tex[name];var t=new T.TextureLoader().load('assets/surfaces/'+name+'.jpg');
+  function scanTex(name){if(SCAN.tex[name])return SCAN.tex[name];var t=new T.TextureLoader().load('assets/surfaces/'+name+'.jpg',function(tt){texShrink(tt,/_diff$/.test(name)?512:256)});
     t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());if(/_diff$/.test(name))t.encoding=T.sRGBEncoding;return SCAN.tex[name]=t}
   function scanApply(m,set,p){if(!m)return;
     var low=typeof S!=='undefined'&&(S.quality==='low'||(S.quality==='auto'&&typeof coarse!=='undefined'&&coarse));
