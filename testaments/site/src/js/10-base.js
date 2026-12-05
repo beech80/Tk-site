@@ -23,15 +23,16 @@
   if(S.reduced){gv.removeAttribute('autoplay');try{gv.pause()}catch(e){}}
   var gateSnd=function(){var b=$('soundBtn');b.setAttribute('aria-pressed',String(!gv.muted));b.textContent=gv.muted?'Sound off':'Sound on'};
   $('soundBtn').addEventListener('click',function(e){e.stopPropagation();gateUserMuted=!gv.muted;gv.muted=!gv.muted;if(!gv.muted)gv.play().catch(function(){});gateSnd()});
-  /* sound on from the start: browsers only allow audible autoplay after a visitor gesture, so try it,
-     and otherwise play silently and turn the sound on at the first tap, click or key press */
+  /* sound always on: browsers only allow audible playback after a tap. If this one blocks it, the film waits on
+     "Tap to begin" and that first tap starts it from the beginning with sound, so it is never watched silently */
   var gateUserMuted=false;
-  (function(){if(S.reduced)return;
-    var arm=function(){var on=function(e){if(gate.hidden||gateDone||gateUserMuted){off();return}if(e&&e.target&&e.target.id==='soundBtn')return;gv.muted=false;var p=gv.play();if(p&&p.catch)p.catch(function(){});gateSnd();off()};
-      var off=function(){['pointerdown','touchstart','keydown'].forEach(function(t){document.removeEventListener(t,on,true)})};
-      ['pointerdown','touchstart','keydown'].forEach(function(t){document.addEventListener(t,on,true)})};
+  (function(){
+    var tap=$('gateTap');
+    var start=function(e){if(e){e.preventDefault();e.stopPropagation()}tap.hidden=true;gate.classList.remove('waiting');try{gv.currentTime=0}catch(x){}gv.muted=false;var p=gv.play();if(p&&p.catch)p.catch(function(){gv.muted=true;gv.play().catch(function(){})});gateSnd();setTimeout(function(){$('enterBtn').focus()},60)};
+    tap.addEventListener('click',start);
     gv.muted=false;var p=gv.play();
-    if(p&&p.then)p.then(gateSnd).catch(function(){gv.muted=true;gv.play().catch(function(){});gateSnd();arm()});else{gateSnd()}})();
+    if(p&&p.then)p.then(gateSnd).catch(function(){try{gv.pause();gv.currentTime=0}catch(x){}gv.muted=true;gateSnd();tap.hidden=false;gate.classList.add('waiting');setTimeout(function(){tap.focus()},60)});else gateSnd();
+  })();
   $('enterBtn').addEventListener('click',function(){gateDone=true;gate.classList.add('out');setTimeout(function(){try{gv.pause()}catch(e){}gate.hidden=true},S.reduced?0:1100);afterGate()});
   setTimeout(function(){$('enterBtn').focus()},60);
   function replayFilm(){closeOv();gate.hidden=false;gate.classList.remove('out');try{gv.currentTime=0;if(!S.reduced)gv.play().catch(function(){})}catch(e){}pauseFor();setTimeout(function(){$('enterBtn').focus()},60)}
