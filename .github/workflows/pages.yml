@@ -25,6 +25,7 @@ jobs:
           mkdir _site
           cp testaments/site/index.html _site/
           cp -r testaments/site/assets _site/
+          cp testaments/site/thumb.jpg _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
