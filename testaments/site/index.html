@@ -481,6 +481,16 @@ kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 
 @media (pointer:coarse){#bSip{position:absolute;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 218px);height:44px;min-width:84px;z-index:4}}
 @media (max-width:600px){.room{white-space:normal;align-items:flex-start;line-height:1.5;letter-spacing:.14em}}
 .menu a.menuLink{display:flex;justify-content:space-between;align-items:center;min-height:52px;border-top:1px solid rgba(255,255,255,.08);padding:0 16px;font-size:16px;text-decoration:none;color:inherit}.menu a.menuLink::after{content:"\2197";color:#8e8c88}.menu a.menuLink:hover{color:#d9cbf3}
+
+/* tap to begin (film with sound) */
+.gateTap{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;background:radial-gradient(ellipse at center,rgba(8,8,10,.72),rgba(8,8,10,.9));border:0;color:#fff;cursor:pointer;font:inherit}
+.gateTap .gtRing{width:96px;height:96px;border-radius:50%;border:1.5px solid rgba(200,180,240,.9);display:grid;place-items:center;box-shadow:0 0 40px rgba(110,66,163,.6),inset 0 0 30px rgba(110,66,163,.35);animation:gtPulse 2.4s ease-in-out infinite}
+.gateTap .gtPlay{width:0;height:0;border-left:26px solid #fff;border-top:16px solid transparent;border-bottom:16px solid transparent;margin-left:8px}
+.gateTap .gtTxt{font-family:var(--display);font-size:clamp(28px,4vw,40px);letter-spacing:.04em;margin-top:8px}
+.gateTap .gtSub{font-size:12px;font-weight:500;letter-spacing:.28em;text-transform:uppercase;color:#cdb9ef}
+@keyframes gtPulse{50%{transform:scale(1.06);box-shadow:0 0 60px rgba(110,66,163,.8),inset 0 0 30px rgba(110,66,163,.45)}}
+#gate.waiting .gstage,#gate.waiting .top{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.gateTap .gtRing{animation:none}}
 </style>
 
 <!-- ======================= INTRO FILM ======================= -->
@@ -490,6 +500,7 @@ kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 
   (function(){if(!(matchMedia('(pointer: coarse)').matches&&innerHeight>innerWidth))return;var v=document.getElementById('gateVideo');v.poster='assets/intro-vertical-poster.jpg';v.querySelector('source').src='assets/intro-vertical.mp4';v.load();window.__vertFilm=1})();</script>
   <div class="veil"></div>
   <div class="top"><span class="lbl">testaments.press</span><button class="sound lbl" id="soundBtn" type="button" aria-pressed="false">Sound off</button></div>
+  <button class="gateTap" id="gateTap" type="button" hidden aria-label="Tap to begin the film with sound"><span class="gtRing"><span class="gtPlay"></span></span><span class="gtTxt">Tap to begin</span><span class="gtSub">Sound on</span></button>
   <div class="gstage">
     <p class="tag">Understand the Why.</p>
     <button class="btn enter" id="enterBtn" type="button">Enter TESTAMENTS</button>
@@ -635,15 +646,16 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
   if(S.reduced){gv.removeAttribute('autoplay');try{gv.pause()}catch(e){}}
   var gateSnd=function(){var b=$('soundBtn');b.setAttribute('aria-pressed',String(!gv.muted));b.textContent=gv.muted?'Sound off':'Sound on'};
   $('soundBtn').addEventListener('click',function(e){e.stopPropagation();gateUserMuted=!gv.muted;gv.muted=!gv.muted;if(!gv.muted)gv.play().catch(function(){});gateSnd()});
-  /* sound on from the start: browsers only allow audible autoplay after a visitor gesture, so try it,
-     and otherwise play silently and turn the sound on at the first tap, click or key press */
+  /* sound always on: browsers only allow audible playback after a tap. If this one blocks it, the film waits on
+     "Tap to begin" and that first tap starts it from the beginning with sound, so it is never watched silently */
   var gateUserMuted=false;
-  (function(){if(S.reduced)return;
-    var arm=function(){var on=function(e){if(gate.hidden||gateDone||gateUserMuted){off();return}if(e&&e.target&&e.target.id==='soundBtn')return;gv.muted=false;var p=gv.play();if(p&&p.catch)p.catch(function(){});gateSnd();off()};
-      var off=function(){['pointerdown','touchstart','keydown'].forEach(function(t){document.removeEventListener(t,on,true)})};
-      ['pointerdown','touchstart','keydown'].forEach(function(t){document.addEventListener(t,on,true)})};
+  (function(){
+    var tap=$('gateTap');
+    var start=function(e){if(e){e.preventDefault();e.stopPropagation()}tap.hidden=true;gate.classList.remove('waiting');try{gv.currentTime=0}catch(x){}gv.muted=false;var p=gv.play();if(p&&p.catch)p.catch(function(){gv.muted=true;gv.play().catch(function(){})});gateSnd();setTimeout(function(){$('enterBtn').focus()},60)};
+    tap.addEventListener('click',start);
     gv.muted=false;var p=gv.play();
-    if(p&&p.then)p.then(gateSnd).catch(function(){gv.muted=true;gv.play().catch(function(){});gateSnd();arm()});else{gateSnd()}})();
+    if(p&&p.then)p.then(gateSnd).catch(function(){try{gv.pause();gv.currentTime=0}catch(x){}gv.muted=true;gateSnd();tap.hidden=false;gate.classList.add('waiting');setTimeout(function(){tap.focus()},60)});else gateSnd();
+  })();
   $('enterBtn').addEventListener('click',function(){gateDone=true;gate.classList.add('out');setTimeout(function(){try{gv.pause()}catch(e){}gate.hidden=true},S.reduced?0:1100);afterGate()});
   setTimeout(function(){$('enterBtn').focus()},60);
   function replayFilm(){closeOv();gate.hidden=false;gate.classList.remove('out');try{gv.currentTime=0;if(!S.reduced)gv.play().catch(function(){})}catch(e){}pauseFor();setTimeout(function(){$('enterBtn').focus()},60)}
