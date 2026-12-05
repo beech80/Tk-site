@@ -15,7 +15,7 @@
 
   /* ---------- reader ---------- */
   var PAGES=[
-    {k:1,label:'Cover',html:'<div class="pin" style="display:grid;align-content:space-between;text-align:center"><div style="font-family:var(--display);font-weight:500;font-size:10cqw;letter-spacing:.12em;margin-right:-.12em">TESTAMENTS</div><div style="margin:0 8cqw;aspect-ratio:4/5;position:relative;overflow:hidden"><img src="'+src('glasses-closeup')+'" alt="" style="object-position:38% 50%"></div><div style="font-family:var(--display);font-style:italic;font-size:5cqw">Understand the Why.</div></div>'},
+    {k:1,label:'Cover',html:'<div class="pin" style="display:grid;align-content:space-between;text-align:center"><div style="font-family:var(--display);font-weight:500;font-size:10cqw;letter-spacing:.12em;margin-right:-.12em">TESTAMENTS</div><div style="margin:0 8cqw;aspect-ratio:4/5;position:relative;overflow:hidden">'+(SITE.photosOnWalls===false?'':'<img src="'+src('glasses-closeup')+'" alt="" style="object-position:38% 50%">')+'</div><div style="font-family:var(--display);font-style:italic;font-size:5cqw">Understand the Why.</div></div>'},
     {k:1,html:'<div class="pin" style="display:grid;align-content:center"><p style="font-size:2.6cqw;letter-spacing:.3em;text-transform:uppercase;color:#a3a29e">Format preview</p><p style="font-family:var(--display);font-size:5.6cqw;line-height:1.3;margin-top:5cqw">This is how a chapter will read. Published chapters replace these pages.</p></div>'},
     {img:'wall-upward'},
     {html:'<div class="pin" style="display:grid;align-content:center"><p style="font-size:2.4cqw;letter-spacing:.3em;text-transform:uppercase;color:#55534f">Introduction</p><p style="font-family:var(--display);font-size:6cqw;line-height:1.28;margin-top:5cqw">Every person carries a story. A beginning. A turning point. A journey still unfolding.</p></div>'},
@@ -31,6 +31,7 @@
   var svp=parseInt(store('t.reader.page'),10);if(svp>=0&&svp<PAGES.length)rp=svp;
   function isSpread(){return spreadMode&&rs.clientWidth>=760}
   function grp(i){if(!isSpread())return [i];if(i===0)return [0];if(i===PAGES.length-1&&PAGES.length%2===0)return [i];var a=i%2===1?i:i-1;return a+1<PAGES.length?[a,a+1]:[a]}
+  if(SITE.photosOnWalls===false)PAGES=PAGES.filter(function(p){return !p.img});
   function pg(i,side){var p=PAGES[i],inner=p.img?'<img src="'+src(p.img)+'" alt="'+esc(photo(p.img).alt)+'" style="object-position:'+(p.pos||'50% 50%')+'">':p.html;return '<div class="rpage '+(p.k?'k ':'')+side+'">'+inner+((i>0&&i<PAGES.length-1&&!p.img)?'<span class="fol">'+i+'</span>':'')+'</div>'}
   function renderR(){var g=grp(rp);rp=g[0];var ah=rs.clientHeight-40,aw=rs.clientWidth-(window.innerWidth<600?24:140);var pw=Math.max(180,Math.min(aw/(isSpread()?2:1),ah*23/30))*zoom;
     spr.innerHTML=g.map(function(i,n){return pg(i,g.length===2?(n?'r':'l'):'r')}).join('');spr.querySelectorAll('.rpage').forEach(function(e){e.style.width=pw+'px'});

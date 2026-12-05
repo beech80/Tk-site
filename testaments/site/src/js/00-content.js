@@ -4,7 +4,7 @@
    ========================================================================== */
 var SITE = {
   launchDate: '2027-01-03',
-  photosOnWalls: false,        // true hangs the photographs below in the museum
+  photosOnWalls: false,        // true shows the photographs below anywhere in the museum (walls, chapters, magazine preview)
   contactEmail: null,           // e.g. 'hello@testaments.press' once it exists
   forms: { contact: null, newsletter: null }   // POST endpoints; null = not connected yet
 };
