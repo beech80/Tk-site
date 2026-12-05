@@ -58,7 +58,7 @@
     if(!vt)libSlides(scr,sw,sh);
     var halo=glow(sw*1.7,sh*1.9,0x9fa6c8,.12);halo.position.set(cx,sy,sz-.04);scene.add(halo);
     floorGlow(cx,-55.5,10,4,0xb9c0dc,.16);
-    addInter(cx,-57.7,'pz',13,'Watch','Watch the TESTAMENTS film',function(){openFilm()});
+    addInter(cx,-57.7,'pz',6.5,'Watch','Watch the TESTAMENTS film',function(){openFilm()});
 
     /* --- stepped rows: three upholstered benches on rising risers (one solid block for collision) --- */
     var fab=[],base=[],arm=[],riser=[],rows=[{z:-52.6,y:0},{z:-50.4,y:.2},{z:-48.2,y:.4}],rw=8.2;

@@ -39,6 +39,11 @@
     var k=0;if(COF.sipT>0){COF.sipT+=dt/1.6;var s=Math.min(1,COF.sipT);k=Math.sin(Math.PI*s);
       if(COF.sipT>=1){COF.sipT=0;COF.sips++;if(COF.sips>=COF.max){COF.has=false;cofChip();toast('All finished. The cart is always open for another.')}}}
     if(third){var ax=-.95-.9*k;PL.limbs.ra.rotation.x=ax;c.position.set(0,-.62,.02);c.rotation.set(-ax-.25*k*0,0,0);c.scale.setScalar(1.3)}
-    else{var nar=innerWidth<innerHeight,bx=nar?.11:.2,by=-.2,bz=-.45,sw=S.reduced?0:Math.sin(COF.t*1.7)*.004;
-      c.scale.setScalar(1);c.position.set(bx+(-.02-bx)*k*.85,by+(-.09-by)*k+sw,bz+.14*k);c.rotation.set(-1.1*k,0,.15*(1-k)-.05)}
+    else{var nar=innerWidth<innerHeight,bx=nar?-.07:.2,by=nar?-.27:-.2,bz=nar?-.55:-.45,sc=nar?.6:1,sw=S.reduced?0:Math.sin(COF.t*1.7)*.004,
+        tx=nar?-.02:-.02,ty=nar?-.17:-.09,tz=bz+(nar?.1:.14);
+      c.scale.setScalar(sc);c.position.set(bx+(tx-bx)*k*.85,by+(ty-by)*k+sw,bz+(tz-bz)*k);c.rotation.set(-1.1*k,0,.15*(1-k)-.05)}
     var full=1-COF.sips/COF.max;COF.steam.forEach(function(st){var f=(COF.t*.45+st.o)%1;st.s.position.set(Math.sin((f+st.o)*6)*.012,.15+f*.12,0);st.s.scale.setScalar(.04+f*.06);st.s.material.opacity=(S.reduced?.15:.28)*Math.sin(Math.PI*f)*full})});
+
+  /* safety: a film or video must never keep playing once its window is gone */
+  HOOKS.frame.push(function(){if(mode!=='play')return;var f=$('filmVid');if(f&&!f.paused&&$('film').hidden)f.pause();
+    if(gate.hidden&&!gv.paused)gv.pause();var sv=$('screenVid');if(sv&&!sv.muted)sv.muted=true});
