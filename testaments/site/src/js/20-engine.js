@@ -61,7 +61,7 @@
   }
 
   /* ---------- photographs, empty frames, wall panels ---------- */
-  function hang(id,r,side,along,y,h){
+  function hang(id,r,side,along,y,h){if(SITE.photosOnWalls===false)return null;
     var p=photo(id),w=h*p.w/p.h,g=new T.Group(),pos=onWall(r,side,along);
     var fr=new T.Mesh(new T.BoxGeometry(w+.14,h+.14,.06),MAT.frame);fr.position.z=.03;g.add(fr);
     var tex=loader.load(src(id));tex.encoding=T.sRGBEncoding;tex.anisotropy=4;

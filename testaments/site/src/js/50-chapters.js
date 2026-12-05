@@ -105,7 +105,7 @@
       {act:function(){openChapter(c)},verb:'Explore',label:'Chapter '+c.num+' · '+c.title,r:9,tint:tone.light});
     var t=exL(r,'u1',-2.4),tp=onWall(r,t.s,t.a);exTitleLight(r,tp,6.4,4.2,3.1,tone);floorGlow(tp.x+NV[tp.n][0]*1.1,tp.z+NV[tp.n][1]*1.1,r.wing.f[0]?2.2:6.4,r.wing.f[0]?6.4:2.2,0x6e42a3,.4);
     /* hero image: the first assigned photograph, or a designed plate */
-    var mine=PHOTOS.filter(function(p){return p.chapter===c.slug});
+    var mine=PHOTOS.filter(function(p){return SITE.photosOnWalls!==false&&p.chapter===c.slug});
     if(mine[0])exHangL(mine[0].id,r,'v0',5,2.6,mine[0].h>mine[0].w?3.3:2.6);else exPlateL(r,'v0',5,2.6,3.8,2.6,c);
     /* wayfinding: what the wing holds */
     exSignL(r,'v1',5.2,2.5,3.2,2.6,function(x,W,H){exBg(x,W,H);var L=W*.1;exK(x,'In this chapter',L,H*.16,H*.05);
@@ -114,7 +114,7 @@
 
   /* B · photography */
   function exGallery(r,c,tone){
-    var mine=PHOTOS.filter(function(p){return p.chapter===c.slug}),k=0;
+    var mine=PHOTOS.filter(function(p){return SITE.photosOnWalls!==false&&p.chapter===c.slug}),k=0;
     function sz(p,big){return p.h>p.w?(big?3.1:2.6):(big?2.5:2.1)}
     function next(){return mine[k++]||null}
     exAccent(r,'u1',-6.5,1.2,tone);
