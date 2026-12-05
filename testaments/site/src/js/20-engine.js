@@ -14,12 +14,10 @@
     $('failRetry').addEventListener('click',function(){location.reload()});$('failFilm').addEventListener('click',function(){var v=$('filmVid');$('film').hidden=false;try{v.play().catch(function(){})}catch(e){}$('filmClose').focus()})}
   function boot(){
     if(!webgl()){fail('TESTAMENTS is a museum you walk through in 3D, and this browser can’t display it. Please try a recent version of Chrome, Safari, Firefox or Edge.');return}
-    var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
-    s.onload=function(){try{tkAddons(window.THREE)}catch(e){console.warn('add-ons unavailable',e)}go()};
+    var waited=setTimeout(function(){if(!window.__tkThree)fail('The museum could not load. Please check your connection and reload the page.')},30000);
+    var ready=function(){clearTimeout(waited);go()};if(window.__tkThree)setTimeout(ready,0);else (window.__tkThreeCb=window.__tkThreeCb||[]).push(ready);
     var go=function(){var fl=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('400 60px "Bodoni Moda"'),document.fonts.load('italic 400 60px "Bodoni Moda"'),document.fonts.load('500 30px Inter'),document.fonts.load('400 30px Inter')]).catch(function(){}):Promise.resolve();
       fl.then(function(){try{build()}catch(e){console.error(e);fail('The museum could not start on this device. ('+(e&&e.message||e)+')')}})};
-    s.onerror=function(){fail('The museum could not load. Please check your connection and reload the page.')};
-    document.head.appendChild(s);
   }
 
   /* ---------- canvas drawing ---------- */

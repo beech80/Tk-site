@@ -9,6 +9,7 @@ const out=process.argv[3]||'/tmp';const W=+(process.argv[4]||1280),H=+(process.a
 const p=await b.newPage({viewport:{width:W,height:H}});
 if(process.env.THREE_JS)await p.route(/three@0\.160\.0\/examples\//,r=>r.fulfill({path:require('path').join(require('path').dirname(process.env.THREE_JS),'..',new URL(r.request().url()).pathname.split('/three@0.160.0/')[1]),contentType:'application/javascript'}));
 if(0)await p.route('**/GLTFLoader.js',r=>r.fulfill({path:require('path').join(require('path').dirname(process.env.THREE_JS),'../examples/js/loaders/GLTFLoader.js'),contentType:'application/javascript'}));
+if(process.env.THREE_JS)await p.route(/three@0\.160\.0\/build\//,r=>r.fulfill({path:require('path').join(require('path').dirname(process.env.THREE_JS),'three.module.min.js'),contentType:'application/javascript'}));
 if(process.env.THREE_JS)await p.route('**/three.min.js',r=>r.fulfill({path:process.env.THREE_JS,contentType:'application/javascript'}));
 const errs=[];p.on('pageerror',e=>errs.push('PAGEERROR '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push('CONSOLE '+m.text())});
 await p.addInitScript(()=>{try{localStorage.setItem('t.onboard','1')}catch(e){}});await p.goto('http://localhost:8765/index.html#lobby');await p.evaluate(()=>document.getElementById('enterBtn').click());
