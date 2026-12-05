@@ -4,8 +4,10 @@
    ========================================================================== */
 var SITE = {
   launchDate: '2027-01-03',
+  photosOnWalls: false,        // true shows the photographs below anywhere in the museum (walls, chapters, magazine preview)
   contactEmail: null,           // e.g. 'hello@testaments.press' once it exists
-  forms: { contact: null, newsletter: null }   // POST endpoints; null = not connected yet
+  forms: { contact: 'https://formsubmit.co/ajax/beechhouseprod@gmail.com', newsletter: 'https://formsubmit.co/ajax/beechhouseprod@gmail.com' },   // messages and sign-ups are emailed through FormSubmit
+  instagram: 'https://www.instagram.com/testamentsmagazine/'
 };
 var PHOTOS = [
   {id:'wall-upward',     w:2000,h:1333, alt:'A person in a green beanie and glasses stands against a textured wall, looking up into warm light.', chapter:null},
@@ -20,11 +22,11 @@ var PHOTOS = [
 ];
 /* status: 'draft' (hidden) | 'coming-soon' | 'published' | 'archived'.  To hang a photo in a chapter room, set PHOTOS[].chapter to its slug. */
 var CHAPTERS = [
-  {num:'001', slug:'flourish', title:'Flourish', subjects:['Kristen'], status:'coming-soon', progress:'Photography complete. Publication date to be confirmed.', intro:null, release:null, video:null, readable:false,
+  {num:'001', slug:'flourish', title:'Coming Soon', subjects:[], status:'coming-soon', progress:'Photography complete. Publication date to be confirmed.', intro:null, release:null, video:null, readable:false,
    edition:{price:null, currency:'USD', stock:null, state:'coming-soon'}},
-  {num:'002', slug:'becoming', title:'Becoming', subjects:['JT'], status:'coming-soon', progress:'In development. Publication date to be confirmed.', intro:null, release:null, video:null, readable:false,
+  {num:'002', slug:'becoming', title:'Coming Soon', subjects:[], status:'coming-soon', progress:'In development. Publication date to be confirmed.', intro:null, release:null, video:null, readable:false,
    edition:{price:null, currency:'USD', stock:null, state:'coming-soon'}},
-  {num:'003', slug:'freedom', title:'Freedom', subjects:[], subjectsNote:'A couple · names to be confirmed', status:'coming-soon', progress:'Interview filmed. Editorial production in progress.', intro:null, release:null, video:null, readable:false,
+  {num:'003', slug:'freedom', title:'Coming Soon', subjects:[], status:'coming-soon', progress:'Interview filmed. Editorial production in progress.', intro:null, release:null, video:null, readable:false,
    edition:{price:null, currency:'USD', stock:null, state:'coming-soon'}}
 ];
 var STOCKISTS = [];   // confirmed partners only: {name, address}

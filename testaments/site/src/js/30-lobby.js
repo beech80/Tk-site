@@ -20,6 +20,20 @@
     var rbo=new T.Mesh(new T.CylinderGeometry(RO+.6,RO+.6,BD,64,1,true),A.beam);rbo.position.set(OX,H-BD/2,OZ);scene.add(rbo);
     var ring=new T.Mesh(new T.RingGeometry(RO+.02,RO+.09,64),MAT.lamp);ring.rotation.x=Math.PI/2;ring.position.set(OX,H-BD-.01,OZ);scene.add(ring);
     var shaft=new T.Mesh(new T.CylinderGeometry(RO-.1,RO+.9,H-BD,48,1,true),new T.MeshBasicMaterial({color:0x9fb0d0,transparent:true,opacity:.025,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));shaft.position.set(OX,(H-BD)/2,OZ);scene.add(shaft);
+    /* volumetric skylight: soft slanted god-ray blades falling from the oculus onto the monument, dust motes on desktop */
+    var lobQ=S.quality==='auto'?(coarse?'low':'medium'):S.quality,lobHi=lobQ!=='low';
+    var rayT=ctex(64,256,function(c,W,Hh){var g=c.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.35,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,W,Hh);
+      c.globalCompositeOperation='destination-in';var h=c.createLinearGradient(0,0,W,0);h.addColorStop(0,'rgba(0,0,0,0)');h.addColorStop(.5,'rgba(0,0,0,1)');h.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=h;c.fillRect(0,0,W,Hh)});
+    var rayM=new T.MeshBasicMaterial({map:rayT,color:0xb8c6e6,transparent:true,opacity:lobHi?.085:.06,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
+    var rays=new T.Group(),nRay=lobHi?9:4,rr=archRng(21),RH=H-BD;
+    for(var q=0;q<nRay;q++){var wq=1.4+rr()*2.2,pl=new T.Mesh(new T.PlaneGeometry(wq,RH*1.08),rayM);
+      pl.position.set((rr()-.5)*RO*1.1,RH/2,(rr()-.5)*RO*.8);pl.rotation.set(0,q/nRay*Math.PI+rr()*.3,0);pl.rotateX(-.13);rays.add(pl)}
+    rays.position.set(OX,0,OZ+.8);scene.add(rays);
+    glowB.quad(7.5,7.5,OX,.025,OZ+1.6,-Math.PI/2,0,archCol(0xc4d0ee,.32));
+    if(lobHi){var dn=260,dp=new Float32Array(dn*3),dr=archRng(33);for(var d0=0;d0<dn;d0++){var da=dr()*Math.PI*2,rd=Math.sqrt(dr())*RO;dp[d0*3]=OX+Math.cos(da)*rd;dp[d0*3+1]=.4+dr()*(RH-.6);dp[d0*3+2]=OZ+1+Math.sin(da)*rd}
+      var dg=new T.BufferGeometry();dg.setAttribute('position',new T.BufferAttribute(dp,3));
+      var dust=new T.Points(dg,new T.PointsMaterial({color:0xdfe6ff,size:.035,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false,map:GLOW}));scene.add(dust);
+      HOOKS.frame.push(function(dt){if(S.reduced||!curRoom||curRoom.id!=='lobby')return;dust.rotation.y+=dt*.012;rayM.opacity=.085+Math.sin(clock.elapsedTime*.25)*.012})}
     var sl=new T.PointLight(0xc9d4f0,1.3,26,2);sl.position.set(OX,8.5,OZ);scene.add(sl);
     glowB.quad(12,12,OX,.02,OZ,-Math.PI/2,0,archCol(0x9fb0d0,.22));
 
@@ -33,7 +47,7 @@
     /* a small warm downlight in every coffer outside the oculus */
     var cx=[X1].concat(GX,[X2]),cz=[Z2].concat(GZ.slice().reverse(),[Z1]);
     for(var i=0;i<cx.length-1;i++)for(var j=0;j<cz.length-1;j++){var mx=(cx[i]+cx[i+1])/2,mz=(cz[j]+cz[j+1])/2;if(Math.hypot(mx-OX,mz-OZ)<RC+1)continue;
-      lampB.add(new T.CircleGeometry(.12,16),new T.Matrix4().makeRotationX(Math.PI/2).setPosition(mx,H-.02,mz));glowB.quad(1.2,1.2,mx,H-.03,mz,Math.PI/2,0,archCol(WARM,.25))}
+      lampB.add(new T.CircleGeometry(.12,16),new T.Matrix4().makeRotationX(Math.PI/2).setPosition(mx,H-.02,mz))}
     /* perimeter light slot washing the upper walls */
     [[X1+.16,'x',1],[X2-.16,'x',-1],[Z1-.16,'z',-1],[Z2+.16,'z',1]].forEach(function(w){var len=w[1]==='x'?Z1-Z2:X2-X1,mid=w[1]==='x'?(Z1+Z2)/2:(X1+X2)/2;
       if(w[1]==='x'){lampB.bx(w[0]-.02,w[0]+.02,H-.06,H-.02,Z2,Z1);washB.quad(len,3.6,w[0]+w[2]*.005,H-1.8,mid,0,w[2]*Math.PI/2,archCol(WARM,.12))}
@@ -46,7 +60,7 @@
         stoneB.bx(X1,X2,BY,BY+bt,a,b,0,6);bronzeB.bx(X1,X2,BY+bt+1.05,BY+bt+1.1,zf-.05,zf+.05);
         var gl=new T.Mesh(new T.PlaneGeometry(X2-X1,1.05),MAT.glass);gl.position.set(0,BY+bt+.525,zf);scene.add(gl);
         lampB.bx(X1,X2,BY-.02,BY-.005,zf+(s==='n'?-.12:.08),zf+(s==='n'?-.08:.12));
-        glowB.quad(X2-X1,1,0,BY-.025,zf+(s==='n'?-.6:.6),Math.PI/2,0,archCol(WARM,.1))}
+}
       else{var xf=s==='w'?X1+BP:X2-BP,xw=s==='w'?X1:X2;a=Math.min(xf,xw);b=Math.max(xf,xw);
         stoneB.bx(a,b,BY,BY+bt,Z2+BP,Z1-BP,0,6);bronzeB.bx(xf-.05,xf+.05,BY+bt+1.05,BY+bt+1.1,Z2+BP,Z1-BP);
         var gl2=new T.Mesh(new T.PlaneGeometry(Z1-Z2-2*BP,1.05),MAT.glass);gl2.rotation.y=Math.PI/2;gl2.position.set(xf,BY+bt+.525,(Z1+Z2)/2);scene.add(gl2);
@@ -63,8 +77,7 @@
     /* ----- floor: bronze compass inlay around the monument, processional line from the entrance ----- */
     function ringI(r,w){inlay.add(new T.RingGeometry(r-w/2,r+w/2,96),new T.Matrix4().makeRotationX(-Math.PI/2).setPosition(OX,.004,OZ))}
     ringI(5.6,.07);ringI(7.2,.035);
-    for(var k=0;k<16;k++){var an=k/16*Math.PI*2,l=k%4===0?1.6:.6,r0=5.6+.04;inlay.add(new T.PlaneGeometry(k%4===0?.06:.03,l),new T.Matrix4().makeRotationFromEuler(new T.Euler(-Math.PI/2,0,-an,'YXZ')).setPosition(OX+Math.sin(an)*(r0+l/2),.004,OZ+Math.cos(an)*(r0+l/2)))}
-    inlay.bx(-.03,.03,0,.008,OZ+7.2,Z1-.3);
+    for(var k=0;k<16;k++){var an=k/16*Math.PI*2,l=.6,r0=5.6+.04;inlay.add(new T.PlaneGeometry(.03,l),new T.Matrix4().makeRotationFromEuler(new T.Euler(-Math.PI/2,0,-an,'YXZ')).setPosition(OX+Math.sin(an)*(r0+l/2),.004,OZ+Math.cos(an)*(r0+l/2)))}
     glowB.quad(15,15,OX,.015,OZ,-Math.PI/2,0,archCol(PUR,.08));
 
     /* ----- the monument: a rough-hewn stone with a dressed, engraved face, on a low plinth ----- */
@@ -81,18 +94,65 @@
       ['EVERY','CHAPTER','MATTERS.'].forEach(function(w,i){var y=Hh*(.3+i*.25);
         c.fillStyle='rgba(0,0,0,.75)';sp(c,w,W/2-3,y-3,gap);c.fillStyle='rgba(255,255,255,.22)';sp(c,w,W/2+2,y+2,gap);c.fillStyle='#ece8e0';sp(c,w,W/2,y,gap)})},500);
     eng.position.set(0,PY+3.35,MZ+.6*(1-(3.35/5.2)*.08)+.012);scene.add(eng);
-    var ml=new T.PointLight(0x7d4fc4,1.7,7,2);ml.position.set(0,.6,MZ+1.9);scene.add(ml);
-    spotB.quad(2.3,5,0,PY+2.5,MZ+.63,0,0,archCol(PUR,.55),Math.PI);
-    glowB.quad(5.5,3.4,0,.02,MZ+1.6,-Math.PI/2,0,archCol(0x7a4cc0,.5));
-    lampB.bx(-1.55,1.55,.255,.27,MZ+1.06,MZ+1.08);
+    var ml=new T.PointLight(0x7d4fc4,.8,12,2);ml.position.set(0,.6,MZ+6);scene.add(ml);
+    /* key light from the oculus grazing the carved face; a bronze reveal and light line under the plinth */
+    if(lobHi){var key=new T.SpotLight(0xe8ecff,1.6,16,.42,.6,1.5);key.position.set(0,H-1,MZ+4.5);key.target.position.set(0,PY+2.6,MZ);scene.add(key,key.target)}
+    else spotB.quad(2.8,6,0,PY+2.8,MZ+.64,0,0,archCol(0xdfe6ff,.1),Math.PI);
+    bronzeB.bx(-1.62,1.62,PY-.03,PY,MZ+1.05,MZ+1.07);lampB.bx(-1.9,1.9,.25,.27,MZ+1.33,MZ+1.36);
+    glowB.quad(4.4,1.2,0,.03,MZ+1.9,-Math.PI/2,0,archCol(WARM,.18));
+    spotB.quad(2.3,5,0,PY+2.5,MZ+.63,0,0,archCol(PUR,.12),Math.PI);
+    glowB.quad(5.5,3.4,0,.02,MZ+1.6,-Math.PI/2,0,archCol(0x7a4cc0,.26));
+    /* the tagline, cut small beneath a bronze rule */
+    var tag=archText(1.8,.5,function(c,W,Hh){c.fillStyle='rgba(180,155,224,.85)';c.fillRect(W*.38,Hh*.08,W*.24,3);c.font='600 '+Math.round(Hh*.3)+'px Inter';c.fillStyle='rgba(0,0,0,.7)';sp(c,'UNDERSTAND THE WHY.',W/2-2,Hh*.7-2,Math.round(Hh*.06));c.fillStyle='#d9d4ca';sp(c,'UNDERSTAND THE WHY.',W/2,Hh*.7,Math.round(Hh*.06))},500);
+    tag.position.set(0,PY+2.25,MZ+.6*(1-(2.25/5.2)*.08)+.012);scene.add(tag);
     col(-1.95,1.95,MZ-1.35,MZ+1.35);
 
     /* ----- benches facing the monument ----- */
     [-1,1].forEach(function(s){stoneB.bx(s*7.8-.35,s*7.8+.35,.08,.46,OZ-1.5,OZ+1.5,0,6);darkB.bx(s*7.8-.27,s*7.8+.27,0,.08,OZ-1.4,OZ+1.4);col(s*7.8-.35,s*7.8+.35,OZ-1.5,OZ+1.5)});
 
-    /* ----- photographs ----- */
-    hang('wall-upward',L,'w',-20,2.2,2.6);hang('railroad',L,'e',-20,2.3,2.8);
-    hang('mural-wide',L,'n',-5.5,2.4,2.5);hang('glasses-closeup',L,'n',5.5,2.4,2.5);
+    /* ----- wall surfaces (no photographs): backlit onyx niches east/west, fluted bronze-and-stone panels north ----- */
+    var fluteB=new ArchB();
+    /* box in wall coordinates: a = along the wall, o = out from the wall face into the room */
+    function lobW(side,a1,a2,y1,y2,o1,o2,b,uv){var alongX=side==='n'||side==='s',f=side==='w'?X1:side==='e'?X2:side==='s'?Z1:Z2,k=side==='w'||side==='n'?1:-1;f+=k*.15;
+      if(alongX)b.bx(a1,a2,y1,y2,f+k*o1,f+k*o2,0,uv);else b.bx(f+k*o1,f+k*o2,y1,y2,a1,a2,0,uv)}
+    function lobFlutes(side,a1,a2,y1,y2,o,step){var alongX=side==='n'||side==='s',f=side==='w'?X1:side==='e'?X2:side==='s'?Z1:Z2,k=side==='w'||side==='n'?1:-1,r=step*.42;f+=k*.15;
+      for(var a=a1+step/2;a<a2;a+=step){var m=new T.Matrix4();if(alongX)m.makeRotationY(k>0?0:Math.PI).setPosition(a,(y1+y2)/2,f+k*o);else m.makeRotationY(k>0?Math.PI/2:-Math.PI/2).setPosition(f+k*o,(y1+y2)/2,a);
+        fluteB.add(new T.CylinderGeometry(r,r,y2-y1,8,1,true,-Math.PI/2,Math.PI),m)}}
+    var onyxT=ctex(512,768,function(c,W,Hh){var r=archRng(77),g=c.createRadialGradient(W/2,Hh*.46,0,W/2,Hh*.46,Hh*.62);g.addColorStop(0,'#f6dcae');g.addColorStop(.45,'#c99a62');g.addColorStop(1,'#5a3c22');c.fillStyle=g;c.fillRect(0,0,W,Hh);
+      c.globalCompositeOperation='multiply';for(var v=0;v<12;v++){var x=r()*W,y=0,wv=1+r()*5;c.strokeStyle='rgba('+(120+r()*60|0)+','+(80+r()*40|0)+','+(50+r()*30|0)+','+(.12+r()*.22)+')';c.lineWidth=wv;c.beginPath();c.moveTo(x,y);
+        while(y<Hh){x+=(r()-.5)*14+Math.sin(y*.008+v)*9;y+=18+r()*24;c.lineTo(x,y)}c.stroke()}
+      c.filter&&(c.filter='blur(2px)');c.drawImage(c.canvas,0,0);c.filter='none';c.globalCompositeOperation='screen';for(var v2=0;v2<14;v2++){var x2=r()*W,y2=0;c.strokeStyle='rgba(255,236,200,'+(.08+r()*.18)+')';c.lineWidth=1+r()*2;c.beginPath();c.moveTo(x2,y2);while(y2<Hh){x2+=(r()-.5)*30;y2+=10+r()*16;c.lineTo(x2,y2)}c.stroke()}
+      c.globalCompositeOperation='source-over';var e=c.createLinearGradient(0,0,0,Hh);e.addColorStop(0,'rgba(0,0,0,.35)');e.addColorStop(.12,'rgba(0,0,0,0)');e.addColorStop(.88,'rgba(0,0,0,0)');e.addColorStop(1,'rgba(0,0,0,.45)');c.fillStyle=e;c.fillRect(0,0,W,Hh)});
+    var onyxM=new T.MeshBasicMaterial({map:onyxT,color:lobHi?0xa09282:0x948676});
+    function lobNiche(side,at,word){var NW=3.6,NY1=.9,NY2=4.3,fr=.32,dp=.34,hw=NW/2,p=onWall(L,side,at),nx=NV[p.n][0],nz=NV[p.n][1],alongX=side==='n'||side==='s';
+      /* stone surround and a deep dark reveal */
+      lobW(side,at-hw-fr,at-hw,0,NY2+fr,0,dp,stoneB,6);lobW(side,at+hw,at+hw+fr,0,NY2+fr,0,dp,stoneB,6);lobW(side,at-hw-fr,at+hw+fr,NY2,NY2+fr,0,dp,stoneB,6);
+      lobW(side,at-hw,at+hw,0,NY1,0,dp,darkB);lobW(side,at-hw-.02,at+hw+.02,NY1-.04,NY1,dp-.01,dp+.03,bronzeB);
+      lobW(side,at-hw,at-hw+.04,NY1,NY2,dp-.2,dp,bronzeB);lobW(side,at+hw-.04,at+hw,NY1,NY2,dp-.2,dp,bronzeB);
+      /* the backlit onyx slab, a light line hidden in the head and its spill */
+      var ox=new T.Mesh(new T.PlaneGeometry(NW-.08,NY2-NY1),onyxM);place(ox,p.x+nx*.03,(NY1+NY2)/2,p.z+nz*.03,p.n);scene.add(ox);
+      lobW(side,at-hw+.05,at+hw-.05,NY2-.03,NY2,dp-.08,dp-.04,lampB);
+      glowB.quad(NW+1.4,2.6,p.x+nx*1.4,.03,p.z+nz*1.4,-Math.PI/2,0,archCol(0xffc98a,.22));
+      washB.quad(NW+.6,NY2-NY1+.3,p.x+nx*(dp+.02),(NY1+NY2)/2+.1,p.z+nz*(dp+.02),0,ROT[p.n],archCol(0xffd8a6,.06));
+      /* fluted dark panels flank the niche, each split by a vertical light reveal */
+      [-1,1].forEach(function(s){var a1=s<0?at-hw-fr-1.5:at+hw+fr,a2=a1+1.5;
+        lobW(side,a1,a2,0,.12,0,.14,darkB);lobFlutes(side,a1,a2,.12,NY2+fr,.02,.075);
+        var lx=s<0?a1:a2;lobW(side,lx-.012,lx+.012,.12,NY2+fr,0,.03,lampB);
+        if(alongX)washB.quad(.5,NY2,lx,NY2/2+.2,p.z+nz*.05,0,ROT[p.n],archCol(WARM,.05));else washB.quad(.5,NY2,p.x+nx*.05,NY2/2+.2,lx,0,ROT[p.n],archCol(WARM,.05))});
+      /* a brand word cut small into the bronze plinth lip */
+      if(word){var tw=archText(2.6,.22,function(c,W,Hh){c.fillStyle='#e8dcc8';c.font='600 '+Math.round(Hh*.5)+'px Inter';sp(c,word,W/2,Hh*.68,Math.round(Hh*.32))},600);
+        place(tw,p.x+nx*(dp+.012),NY1-.36,p.z+nz*(dp+.012),p.n);scene.add(tw)}}
+    lobNiche('w',-20,'TESTAMENTS');lobNiche('e',-20,'TESTAMENTS');
+    /* north wall: two tall fluted panels with a lit bronze brand line */
+    function lobNorth(at,line){var PW2=4.6,y1=0,y2=4.25,hw=PW2/2,p=onWall(L,'n',at);
+      lobW('n',at-hw,at+hw,0,.14,0,.16,darkB);lobW('n',at-hw-.06,at+hw+.06,y2,y2+.12,0,.18,stoneB,6);
+      lobFlutes('n',at-hw,at+hw,.14,y2,.02,.09);
+      lobW('n',at-hw,at+hw,y2-.02,y2,.1,.14,lampB);washB.quad(PW2,y2,at,y2/2,p.z+.12,0,ROT[p.n],archCol(WARM,.16));
+      lobW('n',at-1.3,at+1.3,1.9,2.55,.12,.16,darkB);lobW('n',at-1.3,at+1.3,1.9,1.915,.16,.17,lampB);lobW('n',at-1.3,at+1.3,2.535,2.55,.16,.17,lampB);
+      var t=archText(2.5,.5,function(c,W,Hh){c.fillStyle='#efe9df';c.font='500 '+Math.round(Hh*.42)+'px "Bodoni Moda"';sp(c,line,W/2,Hh*.64,Math.round(Hh*.06))},600);
+      t.position.set(at,2.225,p.z+.16);scene.add(t);
+      glowB.quad(PW2,1.6,at,.025,p.z+.9,-Math.PI/2,0,archCol(WARM,.12))}
+    lobNorth(-5.5,'UNDERSTAND THE WHY.');lobNorth(5.5,'EVERY CHAPTER MATTERS.');
 
     /* ----- doorway portals: bronze-lined openings, a stone surround and a large lit sign above each door ----- */
     var DH=4,SY=4.95,SW=5.0,SH=1.3;
@@ -104,8 +164,8 @@
       if(alongX){col(at-hw-sw,at-hw,face,face+nz*d);col(at+hw,at+hw+sw,face,face+nz*d)}else{col(face,face+nx*d,at-hw-sw,at-hw);col(face,face+nx*d,at+hw,at+hw+sw)}
       if(!big)return;
       bxA(-hw,hw,dh,topY,0,.08,darkB);
-      var s=archText(w+.6,SH,function(c,W,Hh){c.fillStyle='#d6d2ca';c.font='600 '+Math.round(Hh*.13)+'px Inter';sp(c,top,W/2,Hh*.28,Math.round(Hh*.05));
-        c.fillStyle='#fbf8f2';c.font='500 '+Math.round(Hh*.42)+'px "Bodoni Moda"';sp(c,big,W/2,Hh*.8,Math.round(Hh*.04))},420);
+      var s=archText(w+.6,SH,function(c,W,Hh){c.fillStyle='#e4e0d8';c.font='600 '+Math.round(Hh*.15)+'px Inter';sp(c,top,W/2,Hh*.28,Math.round(Hh*.05));
+        c.fillStyle='#fbf8f2';var bs=Hh*.46*Math.min(1,8/big.length);c.font='500 '+Math.round(bs)+'px "Bodoni Moda"';sp(c,big,W/2,Hh*.62+bs*.42,Math.round(bs*.09))},420);
       var sx=alongX?at:face+nx*.09,sz=alongX?face+nz*.09:at;place(s,sx,SY,sz,p.n);
       var lx=alongX?at:face+nx*.12,lz=alongX?face+nz*.12:at;
       if(alongX)lampB.bx(at-hw+.1,at+hw-.1,topY-.03,topY,face+nz*.06,face+nz*.1);else lampB.bx(face+nx*.06,face+nx*.1,topY-.03,topY,at-hw+.1,at+hw-.1);
@@ -122,12 +182,15 @@
     var dirs=[];(L.doors||[]).forEach(function(d){if(d.s==='s')return;var px=d.s==='w'?X1-6:d.s==='e'?X2+6:d.at,pz=d.s==='n'?Z2-6:d.at;
       var r=ROOMS.filter(function(q){return !q.cor&&px>=q.x1&&px<=q.x2&&pz<=q.z1&&pz>=q.z2})[0];if(r&&(!r.chapter||r.c))dirs.push([d.s,r.name])});
     var ord={w:0,n:1,e:2},arrow={w:'←',n:'↑',e:'→'};dirs.sort(function(a,b){return ord[a[0]]-ord[b[0]]});
-    var TX=-4.8,TZ=-9.4,TH=2.3,TW=1.15;
+    var TX=-5.2,TZ=-9.4,TH=2.4,TW=1.6;
     darkB.bx(TX-TW/2,TX+TW/2,0,TH,TZ-.14,TZ+.14);
     var tt=archText(TW-.12,TH-.2,function(c,W,Hh){c.fillStyle='#0c0c0d';c.fillRect(0,0,W,Hh);c.fillStyle='#b49be0';c.fillRect(W*.1,Hh*.07,W*.12,4);
-      c.fillStyle='#d6d2ca';c.font='600 '+Math.round(W*.055)+'px Inter';sp(c,'GALLERIES',W*.1,Hh*.13,Math.round(W*.02),'left');
-      dirs.forEach(function(d,i){var y=Hh*(.24+i*.1);c.fillStyle='#fbf8f2';c.font='500 '+Math.round(W*.085)+'px Inter';c.textAlign='left';c.fillText(arrow[d[0]],W*.1,y);
-        c.font='400 '+Math.round(W*.07)+'px "Bodoni Moda"';var nm=d[1].replace(' · ',' ');c.fillText(nm.length>24?nm.slice(0,23)+'…':nm,W*.24,y)})},400);
+      c.fillStyle='#d6d2ca';c.font='600 '+Math.round(W*.06)+'px Inter';sp(c,'GALLERIES',W*.1,Hh*.13,Math.round(W*.02),'left');
+      function arw(dir,x,y,sz){c.save();c.translate(x+sz/2,y-sz*.36);c.rotate(dir==='w'?Math.PI:dir==='n'?-Math.PI/2:0);c.strokeStyle='#fbf8f2';c.lineWidth=Math.max(3,sz*.1);c.lineCap='round';c.lineJoin='round';
+        c.beginPath();c.moveTo(-sz*.42,0);c.lineTo(sz*.42,0);c.moveTo(sz*.12,-sz*.3);c.lineTo(sz*.42,0);c.lineTo(sz*.12,sz*.3);c.stroke();c.restore()}
+      dirs.forEach(function(d,i){var y=Hh*(.25+i*.1),nm=d[1].replace(' · ',' '),fs=Math.round(W*.068),mw=W*.72;
+        arw(d[0],W*.1,y,W*.085);c.fillStyle='#fbf8f2';c.textAlign='left';try{c.letterSpacing='0px'}catch(e){}c.font='500 '+fs+'px Inter';
+        c.fillText(nm,W*.24,y,mw)})},400);
     tt.position.set(TX,TH/2+.05,TZ+.145);scene.add(tt);
     col(TX-TW/2,TX+TW/2,TZ-.14,TZ+.14);
 
@@ -138,6 +201,6 @@
     col(6.6,10.6,-8.7,-7.7);glowB.quad(4,2,8.6,.02,-9,-Math.PI/2,0,archCol(PUR,.3));
     addInter(8.6,-8.7,'nz',3.4,'Ask','Information · FAQ · Newsletter',function(){openInfo('faq')});
 
-    beams.mesh(A.beam);stoneB.mesh(A.clad);darkB.mesh(A.dark);bronzeB.mesh(A.bronze);lampB.mesh(MAT.lamp);inlay.mesh(A.brass);
+    fluteB.mesh(A.fluteM||(A.fluteM=new T.MeshStandardMaterial({color:0x2a2622,roughness:.45,metalness:.35,envMapIntensity:.4})));beams.mesh(A.beam);stoneB.mesh(A.clad);darkB.mesh(A.dark);bronzeB.mesh(A.bronze);lampB.mesh(MAT.lamp);inlay.mesh(A.brass);
     glowB.mesh(A.glowV);washB.mesh(A.washV);spotB.mesh(A.spotV);
   }

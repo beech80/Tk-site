@@ -1,7 +1,7 @@
 name: Publish TESTAMENTS
 on:
   push:
-    branches: [main, claude/dreamy-hamilton-h3dmu8]
+    branches: [main, claude/testaments-design-system-qt8fmg]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,6 +25,8 @@ jobs:
           mkdir _site
           cp testaments/site/index.html _site/
           cp -r testaments/site/assets _site/
+          cp testaments/site/thumb.jpg _site/
+          cp testaments/site/CNAME _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

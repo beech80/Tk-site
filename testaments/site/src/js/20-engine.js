@@ -15,15 +15,15 @@
   function boot(){
     if(!webgl()){fail('TESTAMENTS is a museum you walk through in 3D, and this browser can’t display it. Please try a recent version of Chrome, Safari, Firefox or Edge.');return}
     var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-    s.onload=function(){var fl=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('400 60px "Bodoni Moda"'),document.fonts.load('italic 400 60px "Bodoni Moda"'),document.fonts.load('500 30px Inter'),document.fonts.load('400 30px Inter')]).catch(function(){}):Promise.resolve();
-      fl.then(function(){try{build()}catch(e){console.error(e);fail('The museum could not start on this device. Please try another browser.')}})};
-    s.onerror=function(){fail('The museum could not load. Please check your connection and reload the page.')};
-    document.head.appendChild(s);
+    s.onload=function(){go()};s.onerror=function(){fail('The museum could not load. Please check your connection and reload the page.')};document.head.appendChild(s);
+    var go=function(){var fl=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('400 60px "Bodoni Moda"'),document.fonts.load('italic 400 60px "Bodoni Moda"'),document.fonts.load('500 30px Inter'),document.fonts.load('400 30px Inter')]).catch(function(){}):Promise.resolve();
+      fl.then(function(){try{build()}catch(e){console.error(e);fail('The museum could not start on this device. ('+(e&&e.message||e)+')')}})};
   }
 
   /* ---------- canvas drawing ---------- */
-  function ctex(w,h,fn){var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');fn(x,w,h);var t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t}
-  function sp(x,s,cx,y,gap,align){var ws=s.split('').map(function(ch){return x.measureText(ch).width}),tot=ws.reduce(function(a,b){return a+b},0)+gap*(s.length-1);var px=align==='left'?cx:align==='right'?cx-tot:cx-tot/2;x.textAlign='left';s.split('').forEach(function(ch,i){x.fillText(ch,px,y);px+=ws[i]+gap})}
+  var CTEX_SIDE=coarse?2048:4096,CTEX_AREA=coarse?3e6:6e6;
+  function ctex(w,h,fn){var k=Math.min(1,CTEX_SIDE/Math.max(w,h),Math.sqrt(CTEX_AREA/(w*h)));var c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));var x=c.getContext('2d');if(!x)throw new Error('canvas '+w+'x'+h+' unavailable');var fd=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font'),fmin=Math.min(w,h)*.068;x.__W=w;Object.defineProperty(x,'font',{get:function(){return fd.get.call(x)},set:function(v){if(!x.__fit)v=String(v).replace(/(\d+(?:\.\d+)?)px(?=[^"]*(Inter|Bodoni))/,function(m,n,fam){return Math.max(+n,fam==='Inter'?fmin:fmin*1.05).toFixed(1)+'px'});if(!coarse||x.__plain){fd.set.call(x,v);return}fd.set.call(x,String(v).replace(/\b(300|400)\b(?=[^"]*"Bodoni)/,'600').replace(/\b(300|400)\b(?=[^"]*Inter)/,'500'))}});if(k<1)x.scale(c.width/w,c.height/h);var ofT=x.fillText.bind(x);x.fillText=function(t,px,py,mw){ofT(t,px,py,mw);var m=/(\d+(?:\.\d+)?)px/.exec(x.font),fs=m?+m[1]:20;if(!x.__plain&&(/Bodoni/.test(x.font)||fs<40)){x.save();x.strokeStyle=x.fillStyle;x.lineJoin='round';x.lineWidth=fs*(coarse?.035:.018);x.strokeText(t,px,py,mw);x.restore()}};fn(x,w,h);var t=new T.CanvasTexture(c);if(coarse)t.onUpdate=function(){c.width=c.height=1};t.encoding=T.sRGBEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t}
+  function sp(x,s,cx,y,gap,align){var ws=s.split('').map(function(ch){return x.measureText(ch).width}),tot=ws.reduce(function(a,b){return a+b},0)+gap*(s.length-1);var LW=x.__W;if(LW){var room=align==='left'?LW*.96-cx:align==='right'?cx-LW*.04:Math.min(cx,LW-cx)*2*.96;if(room>0&&tot>room){var f=room/tot,fs=x.font,m=/(\d+(?:\.\d+)?)px/.exec(fs);x.__fit=1;if(m)x.font=fs.replace(m[0],(+m[1]*f).toFixed(1)+'px');x.__fit=0;gap*=f;ws=s.split('').map(function(ch){return x.measureText(ch).width});tot=ws.reduce(function(a,b){return a+b},0)+gap*(s.length-1)}}var px=align==='left'?cx:align==='right'?cx-tot:cx-tot/2;x.textAlign='left';s.split('').forEach(function(ch,i){x.fillText(ch,px,y);px+=ws[i]+gap})}
   function wrap(x,t,px,y,maxW,lh){var words=String(t).split(' '),line='';x.textAlign='left';words.forEach(function(w){if(line&&x.measureText(line+w).width>maxW){x.fillText(line.trim(),px,y);line='';y+=lh}line+=w+' '});x.fillText(line.trim(),px,y);return y}
   function plane(w,h,tex,solid){return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:!solid,depthWrite:!!solid}))}
   var GLOW,SPOT,MAT={};
@@ -61,7 +61,7 @@
   }
 
   /* ---------- photographs, empty frames, wall panels ---------- */
-  function hang(id,r,side,along,y,h){
+  function hang(id,r,side,along,y,h){if(SITE.photosOnWalls===false)return null;
     var p=photo(id),w=h*p.w/p.h,g=new T.Group(),pos=onWall(r,side,along);
     var fr=new T.Mesh(new T.BoxGeometry(w+.14,h+.14,.06),MAT.frame);fr.position.z=.03;g.add(fr);
     var tex=loader.load(src(id));tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
