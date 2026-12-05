@@ -47,7 +47,7 @@
   $('rClose').addEventListener('click',function(){$('reader').hidden=true});
   swipe(rs,function(d){if(zoom<=1)turn(d>0?-1:1)});
   window.addEventListener('resize',function(){if(!$('reader').hidden)renderR()});
-  function openReader(c){pauseFor();$('rTitle').textContent=c&&c.readable&&c.status==='published'?'Chapter '+c.num+' · '+c.title:'Format preview';$('reader').hidden=false;requestAnimationFrame(renderR);$('rClose').focus()}
+  function openReader(c){pauseFor();$('rTitle').textContent=c&&c.readable&&c.status==='published'?chJoin(c):'Format preview';$('reader').hidden=false;requestAnimationFrame(renderR);$('rClose').focus()}
 
   function swipe(el,cb){var x0=null,y0=0;el.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});el.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)cb(dx);x0=null},{passive:true})}
 

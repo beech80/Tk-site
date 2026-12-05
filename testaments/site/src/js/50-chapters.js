@@ -52,7 +52,7 @@
     /* a designed 'on release' plate: large, legible type in place of the photograph */
     var fr=new T.Mesh(new T.BoxGeometry(W+.14,H+.14,.06),MAT.frame);fr.position.z=.03;g.add(fr);
     var t=exSign(W,H,function(x,Wd,Hd){exBg(x,Wd,Hd,'#0d0d0e');var m=Math.min(Wd,Hd);x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=Math.max(2,m*.006);x.strokeRect(m*.06,m*.06,Wd-m*.12,Hd-m*.12);
-      exK(x,'Chapter '+c.num,Wd/2,Hd*.36,m*.055,EX.vio,'center');exT(x,c.title,Wd/2,Hd*.52,m*.13,null,'center');
+      exK(x,chLab(c),Wd/2,Hd*.36,m*.055,EX.vio,'center');exT(x,c.title,Wd/2,Hd*.52,m*.13,null,'center');
       exRule(x,Wd/2-m*.05,Hd*.58,m*.1,Math.max(2,m*.006),'#6b6760');exK(x,'Plate · on release',Wd/2,Hd*.68,m*.05,'#cfcac1','center')},Math.min(exPPM(),200));
     t.position.z=.065;g.add(t);var sl=spot(W*2.2,H*2.3,.45);sl.position.set(0,H*.4,.008);g.add(sl);place(g,pos.x,y,pos.z,pos.n);exDepth(r,p.s,p.a,y,W,H);
     addInter(pos.x,pos.z,pos.n,3.6,'View','Plate · on release',function(){toast('Photographs for '+c.title+' will hang here when the chapter is published.')},{y:y,w:W+.14,h:H+.14})}
@@ -71,19 +71,19 @@
       /* frosted grain, fixed pattern so every tier matches */
       x.fillStyle='rgba(255,255,255,.035)';for(var i=0;i<900;i++){var u=(Math.sin(i*12.9898)*43758.5453)%1,v=(Math.sin(i*78.233)*12543.17)%1;x.fillRect(Math.abs(u)*Wd,Math.abs(v)*Hd,2,2)}
       x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=Math.max(2,m*.005);x.strokeRect(m*.05,m*.05,Wd-m*.1,Hd-m*.1);
-      exK(x,o.kick||('Chapter '+c.num),Wd/2,Hd*.2,m*.045,EX.vio,'center');
-      exT(x,c.num,Wd/2,Hd*.5,m*.3,'#f6f3ec','center',m*.02);
+      exK(x,o.kick||(chLab(c)),Wd/2,Hd*.2,m*.045,EX.vio,'center');
+      exT(x,chNum(c),Wd/2,Hd*.5,m*.3,'#f6f3ec','center',m*.02);
       exRule(x,Wd/2-m*.06,Hd*.57,m*.12,Math.max(2,m*.007),EX.vio);
       exI(x,'Coming Soon',Wd/2,Hd*.68,m*.085,'#efebe3','center');
       exK(x,o.line||'Every Chapter Matters.',Wd/2,Hd*.85,m*.04,'#d4cfc6','center')},Math.min(exPPM(),220));
     t.position.z=.072;g.add(t);
     if(hi){if(!EX_VEILGLASS)EX_VEILGLASS=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.04,depthWrite:false});var gl=new T.Mesh(new T.PlaneGeometry(W,H),EX_VEILGLASS);gl.position.z=.09;g.add(gl)}
     var sl=spot(W*2.2,H*2.3,.4,tone.light);sl.position.set(0,H*.4,.008);g.add(sl);place(g,pos.x,y,pos.z,pos.n);exDepth(r,p.s,p.a,y,W,H);
-    addInter(pos.x,pos.z,pos.n,3.8,'View',(o.kick||'Chapter '+c.num)+' · coming soon',function(){toast('Chapter '+c.num+' · The photographs are veiled until the chapter is published.')},{y:y,w:W+.16,h:H+.16});
+    addInter(pos.x,pos.z,pos.n,3.8,'View',(o.kick||chLab(c))+' · coming soon',function(){toast(chLab(c)+' · The photographs are veiled until the chapter is published.')},{y:y,w:W+.16,h:H+.16});
     return g}
   /* approved magazine copy, set as a quiet wall text beside the veils */
   function exVeilText(r,w,a,y,c){exSignL(r,w,a,y,3.6,2.9,function(x,W,H){exBg(x,W,H);var L=W*.1;
-    exK(x,'Chapter '+c.num+' · The Photography',L,H*.16,H*.046,EX.vio);
+    exK(x,(chLab(c)?chLab(c)+' · ':'')+'The Photography',L,H*.16,H*.046,EX.vio);
     exT(x,'Coming Soon',L,H*.38,H*.15);exRule(x,L,H*.46,H*.08,H*.008,'#6b6760');
     exI(x,'Understand the Why.',L,H*.6,H*.07,'#e6e1d8');
     if(c.progress)exW(x,c.progress,L,H*.72,W*.84,H*.044,H*.062,'400 '+Math.round(H*.044)+'px Inter','#d9d5cd');
@@ -127,18 +127,18 @@
   function exIntro(r,c,tone){
     exAccent(r,'u1',-6,1.2,tone);
     exSignL(r,'u1',-2.4,3.1,6.4,4.2,function(x,W,H){exBg(x,W,H,'#0e0d0d');var L=W*.08;
-      exK(x,'Chapter '+c.num,L,H*.17,H*.042);
+      exK(x,chLab(c),L,H*.17,H*.042);
       var tt=c.title.toUpperCase(),ts=H*.24;x.font='400 '+Math.round(ts)+'px "Bodoni Moda"';var tw=x.measureText(tt).width+H*.03*(tt.length-1);if(tw>W*.84)ts*=W*.84/tw;exT(x,tt,L-H*.01,H*.43,ts,null,'left',ts*.125);
       exI(x,who(c)||'Understand the Why.',L,H*.57,H*.075,'#e6e1d8');
       exRule(x,L,H*.65,H*.09,H*.008);
       if(c.intro)exW(x,c.intro,L,H*.75,W*.82,H*.042,H*.062,'400 '+Math.round(H*.042)+'px Inter','#d9d5cd');
       else exI(x,'Conversation. Photography. Editorial design.',L,H*.76,H*.05,'#cdc8bf');
       exK(x,'Every Chapter Matters.',L,H*.9,H*.034,EX.vio)},
-      {act:function(){openChapter(c)},verb:'Explore',label:'Chapter '+c.num+' · '+c.title,r:9,tint:tone.light});
+      {act:function(){openChapter(c)},verb:'Explore',label:chJoin(c),r:9,tint:tone.light});
     var t=exL(r,'u1',-2.4),tp=onWall(r,t.s,t.a);exTitleLight(r,tp,6.4,4.2,3.1,tone);floorGlow(tp.x+NV[tp.n][0]*1.1,tp.z+NV[tp.n][1]*1.1,r.wing.f[0]?2.2:6.4,r.wing.f[0]?6.4:2.2,0x6e42a3,.4);
     /* hero image: the first assigned photograph, or a designed plate */
     var mine=PHOTOS.filter(function(p){return SITE.photosOnWalls!==false&&p.chapter===c.slug});
-    if(mine[0])exHangL(mine[0].id,r,'v0',5,2.6,mine[0].h>mine[0].w?3.3:2.6);else exVeilL(r,'v0',5,2.6,3.6,2.5,c,{kick:'Chapter '+c.num+' · Plate I',line:'Understand the Why.'});
+    if(mine[0])exHangL(mine[0].id,r,'v0',5,2.6,mine[0].h>mine[0].w?3.3:2.6);else exVeilL(r,'v0',5,2.6,3.6,2.5,c,{kick:(chLab(c)?chLab(c)+' · ':'')+'Plate I',line:'Understand the Why.'});
     /* wayfinding: what the wing holds */
     exSignL(r,'v1',5.2,2.5,3.2,2.6,function(x,W,H){exBg(x,W,H);var L=W*.1;exK(x,'In this chapter',L,H*.16,H*.05);
       ['The Photography','The Story','The Conversation','The Magazine'].forEach(function(s,i){var y=H*(.36+i*.17);exK(x,['I','II','III','IV'][i],L,y,H*.045,EX.vio);exT(x,s,L+W*.14,y+H*.012,H*.085)})});
@@ -212,8 +212,8 @@
     var lp=wingPt(W,39.2,-16.2);exBox(r,.5,1.02,.36,MAT.ped,39.2,.51,-16.2,false);col(lp.x-.42,lp.x+.42,lp.z-.42,lp.z+.42);
     var lg=new T.Group(),top=new T.Mesh(new T.BoxGeometry(.96,.04,.66),MAT.frame);lg.add(top);
     var spread=exSign(.9,.6,function(x,Wd,H){x.fillStyle='#f2efe8';x.fillRect(0,0,Wd,H);x.fillStyle='#0e0e0f';x.fillRect(0,0,Wd/2,H);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(Wd/2-3,0,6,H);
-      exK(x,'TESTAMENTS',Wd*.25,H*.2,H*.045,'#cfcac1','center');exT(x,c.num,Wd*.25,H*.6,H*.26,EX.ink,'center');
-      exK(x,'Chapter '+c.num,Wd*.75,H*.24,H*.045,EX.dKick,'center');exT(x,c.title.toUpperCase(),Wd*.75,H*.5,H*.13,EX.dInk,'center');exI(x,who(c),Wd*.75,H*.66,H*.06,'#3a3733','center')},600);
+      exK(x,'TESTAMENTS',Wd*.25,H*.2,H*.045,'#cfcac1','center');exT(x,chNum(c),Wd*.25,H*.6,H*.26,EX.ink,'center');
+      exK(x,chLab(c),Wd*.75,H*.24,H*.045,EX.dKick,'center');exT(x,c.title.toUpperCase(),Wd*.75,H*.5,H*.13,EX.dInk,'center');exI(x,who(c),Wd*.75,H*.66,H*.06,'#3a3733','center')},600);
     spread.rotation.x=-Math.PI/2;spread.position.y=.022;lg.add(spread);
     var wrapG=new T.Group();lg.rotation.x=.32;lg.position.y=1.08;wrapG.add(lg);wrapG.position.set(lp.x,0,lp.z);exFace(wrapG,up);scene.add(wrapG);
     var lgl=glow(1.8,1.8,0xfff1dc,.14);lgl.position.set(lp.x,1.5,lp.z);scene.add(lgl);floorGlow(lp.x,lp.z,2.6,2.6,0xfff1dc,.16);
@@ -228,15 +228,15 @@
     /* the cover, large */
     exSignL(r,'v0',43,2.45,2.6,3.47,function(x,Wd,H){exBg(x,Wd,H,'#0b0b0c');x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=3;x.strokeRect(Wd*.05,H*.04,Wd*.9,H*.92);
       exK(x,'TESTAMENTS',Wd/2,H*.12,H*.038,'#e9e5dd','center');exI(x,'Understand the Why.',Wd/2,H*.175,H*.03,'#bdb8af','center');
-      exT(x,c.num,Wd/2,H*.5,H*.2,EX.ink,'center');exRule(x,Wd/2-Wd*.06,H*.56,Wd*.12,H*.004);exT(x,c.title.toUpperCase(),Wd/2,H*.67,H*.075,null,'center',H*.012);exI(x,who(c),Wd/2,H*.73,H*.032,'#d6d1c8','center');
-      exK(x,'Chapter '+c.num,Wd/2,H*.85,H*.026,'#bdb8af','center');exK(x,edState(c),Wd/2,H*.9,H*.026,'#bdb8af','center')},{act:function(){openProduct(c)},verb:'Own',label:'The print edition · '+edState(c),r:4});
+      exT(x,chNum(c),Wd/2,H*.5,H*.2,EX.ink,'center');exRule(x,Wd/2-Wd*.06,H*.56,Wd*.12,H*.004);exT(x,c.title.toUpperCase(),Wd/2,H*.67,H*.075,null,'center',H*.012);exI(x,who(c),Wd/2,H*.73,H*.032,'#d6d1c8','center');
+      exK(x,chLab(c),Wd/2,H*.85,H*.026,'#bdb8af','center');exK(x,edState(c),Wd/2,H*.9,H*.026,'#bdb8af','center')},{act:function(){openProduct(c)},verb:'Own',label:'The print edition · '+edState(c),r:4});
     /* over the alcove */
     exSignL(r,'v0',37,3.9,3.2,.55,function(x,Wd,H){exBg(x,Wd,H);exK(x,'III · The Conversation',Wd/2,H*.64,H*.26,null,'center')});
     /* F · exit */
     var nx=exNext(c);
     exSignL(r,'u0',-18.8,2.3,3.8,1.9,function(x,Wd,H){exBg(x,Wd,H);var L=Wd*.09;exK(x,'Exit',L,H*.22,H*.075,EX.vio);exT(x,'The Lobby',L,H*.55,H*.22);exK(x,'Return  →',L,H*.8,H*.07)},
       {act:function(){travel('lobby')},verb:'Go',label:'Return to the lobby',r:5});
-    exSignL(r,'u0',-13.4,2.3,3.8,1.9,function(x,Wd,H){exBg(x,Wd,H);var L=Wd*.09;exK(x,nx?'Next · Chapter '+nx.num:'All chapters',L,H*.22,H*.075,EX.vio);exT(x,nx?nx.title:'The Reading Room',L,H*.55,H*.22);exK(x,'Continue  →',L,H*.8,H*.07)},
-      {act:function(){travel(nx?nx.slug:'library')},verb:'Go',label:nx?'Next: Chapter '+nx.num+' · '+nx.title:'The Reading Room',r:5});
+    exSignL(r,'u0',-13.4,2.3,3.8,1.9,function(x,Wd,H){exBg(x,Wd,H);var L=Wd*.09;exK(x,nx?(chLab(nx)?'Next · '+chLab(nx):'Next chapter'):'All chapters',L,H*.22,H*.075,EX.vio);exT(x,nx?nx.title:'The Reading Room',L,H*.55,H*.22);exK(x,'Continue  →',L,H*.8,H*.07)},
+      {act:function(){travel(nx?nx.slug:'library')},verb:'Go',label:nx?'Next: '+chJoin(nx):'The Reading Room',r:5});
     var ep=exL(r,'u0',-16.1),eo=onWall(r,ep.s,ep.a);floorGlow(eo.x+NV[eo.n][0]*1.2,eo.z+NV[eo.n][1]*1.2,W.f[0]?2:8,W.f[0]?8:2,0x6e42a3,.3);
   }

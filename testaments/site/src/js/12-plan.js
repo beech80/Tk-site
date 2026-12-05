@@ -75,7 +75,7 @@
     function RM0(id){return ROOMS.concat(out).filter(function(r){return r.id===id})[0]}
     Array.prototype.push.apply(ROOMS,out);
   })();
-  ROOMS.forEach(function(r){if(r.chapter){var c=chap(r.chapter);r.c=c;if(c)r.name='Chapter '+c.num+' · '+c.title+(r.partName?' · '+r.partName:'')}});
+  ROOMS.forEach(function(r){if(r.chapter){var c=chap(r.chapter);r.c=c;if(c)r.name=chJoin(c)+(r.partName?' · '+r.partName:'')}});
   var RM={};ROOMS.forEach(function(r){RM[r.id]=r});
   var SPAWN={entrance:[0,22,0]};ROOMS.forEach(function(r){if(r.spawn&&(!r.chapter||r.c))SPAWN[r.id]=r.spawn});
 
