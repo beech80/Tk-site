@@ -1,5 +1,6 @@
 /* three.js r160 add-ons (MIT, three.js authors), bundled for a classic script */
-(function(THREE){
+  /* three.js r160 add-ons (GLTFLoader, GTAOPass), bundled by tools/vendor_addons.py; attached once THREE has loaded */
+  function tkAddons(THREE){
 const {AddEquation, AnimationClip, Bone, Box3, BufferAttribute, BufferGeometry, ClampToEdgeWrapping, Color, ColorManagement, CustomBlending, DataTexture, DepthStencilFormat, DepthTexture, DirectionalLight, DoubleSide, DstAlphaFactor, DstColorFactor, FileLoader, Float32BufferAttribute, FrontSide, Group, HalfFloatType, ImageBitmapLoader, InstancedBufferAttribute, InstancedMesh, InterleavedBuffer, InterleavedBufferAttribute, Interpolant, InterpolateDiscrete, InterpolateLinear, Line, LineBasicMaterial, LineLoop, LineSegments, LinearFilter, LinearMipmapLinearFilter, LinearMipmapNearestFilter, LinearSRGBColorSpace, Loader, LoaderUtils, Material, MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshNormalMaterial, MeshPhysicalMaterial, MeshStandardMaterial, MirroredRepeatWrapping, NearestFilter, NearestMipmapLinearFilter, NearestMipmapNearestFilter, NoBlending, NumberKeyframeTrack, Object3D, OrthographicCamera, PerspectiveCamera, PointLight, Points, PointsMaterial, PropertyBinding, Quaternion, QuaternionKeyframeTrack, RGBAFormat, RepeatWrapping, SRGBColorSpace, ShaderMaterial, Skeleton, SkinnedMesh, Sphere, SpotLight, Texture, TextureLoader, TriangleFanDrawMode, TriangleStripDrawMode, TrianglesDrawMode, UniformsUtils, UnsignedByteType, UnsignedInt248Type, Vector2, Vector3, VectorKeyframeTrack, WebGLRenderTarget, ZeroFactor}=THREE;
 /* ---- examples/jsm/utils/BufferGeometryUtils.js ---- */
 
@@ -7737,4 +7738,4 @@ GTAOPass.OUTPUT = {
 
 THREE.GLTFLoader=GLTFLoader;
 THREE.GTAOPass=GTAOPass;
-})(window.THREE);
+}
