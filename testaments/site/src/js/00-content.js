@@ -6,8 +6,8 @@ var SITE = {
   launchDate: '2027-01-03',
   chapterLabels: false,        // true shows "Chapter 001" labels and numbers
   photosOnWalls: false,        // true shows the photographs below anywhere in the museum (walls, chapters, magazine preview)
-  contactEmail: null,           // e.g. 'hello@testaments.press' once it exists
-  forms: { contact: 'https://formsubmit.co/ajax/beechhouseprod@gmail.com', newsletter: 'https://formsubmit.co/ajax/beechhouseprod@gmail.com' },   // messages and sign-ups are emailed through FormSubmit
+  contactEmail: 'testamentmagazines@gmail.com',
+  forms: { contact: 'https://formsubmit.co/ajax/testamentmagazines@gmail.com', newsletter: 'https://formsubmit.co/ajax/testamentmagazines@gmail.com' },   // messages and sign-ups are emailed through FormSubmit
   instagram: 'https://www.instagram.com/testamentsmagazine/'
 };
 var PHOTOS = [

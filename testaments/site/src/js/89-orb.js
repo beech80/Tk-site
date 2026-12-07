@@ -18,7 +18,7 @@
       'The interview has 18 questions in sections: The Beginning, Turning Points, The Present, Reflection, and Signature Questions, including Q17 "What would you tell the world?" and Q18 "What would you title your chapter?"',
       'Chapters:\n'+ch,
       'Print editions: prices, stock, shipping and partners have not been announced yet.',
-      'Instagram: @testamentsmagazine. Visitors can send a message or join the launch list from the Contact panel and the menu.',
+      'Contact email: testamentmagazines@gmail.com. Instagram: @testamentsmagazine. Visitors can send a message or join the launch list from the Contact panel and the menu.',
       'This website is a 3D museum you walk through. Rooms: '+ROOMS.filter(function(r){return r.name&&!r.cor&&(!r.chapter||r.part==='intro')}).map(function(r){return r.name}).join(', ')+'. Controls: walk with W A S D or the joystick, E or the action button to use things, M for the map, G for the printed guide, V for third person. You can sit on benches and chairs.'
     ].join('\n');
   }
