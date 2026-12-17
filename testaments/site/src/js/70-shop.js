@@ -26,7 +26,7 @@
       var cv=plane(.88,1.15,coverTex(c,i%2===1),true);cv.position.set(x,1.67,pz-.093);cv.rotation.x=-.14;scene.add(cv);
       var ha=glow(2.2,2.6,0xfff1dc,.16);ha.position.set(x,1.7,pz-.2);scene.add(ha);
       var pl=libSign(1.17,.9,function(t,W,H){t.fillStyle='#0b0b0c';t.fillRect(0,0,W,H);t.fillStyle='#d4d0c9';t.font='600 '+Math.round(H*.075)+'px Inter';sp(t,chLab(c).toUpperCase(),W/2,H*.15,Math.round(H*.022));
-        t.fillStyle='#f8f5ef';t.font='400 '+Math.round(H*.17)+'px "Bodoni Moda"';sp(t,c.title.toUpperCase(),W/2,H*.35,Math.round(H*.015));
+        t.fillStyle='#f8f5ef';t.font='400 '+Math.round(H*.17)+'px "Bodoni Moda"';sp(t,(c.edition.name||c.title).toUpperCase(),W/2,H*.35,Math.round(H*.015));
         t.fillStyle='#c9c6bf';t.font='italic 400 '+Math.round(H*.08)+'px "Bodoni Moda"';t.textAlign='center';t.fillText(who(c),W/2,H*.48);
         t.fillStyle='#b49be0';t.fillRect(W/2-30,H*.55,60,4);
         var pr=shopPrice(c).toUpperCase(),fs=Math.round(H*.1);t.font='600 '+fs+'px Inter';while(t.measureText(pr).width+pr.length*H*.01>W*.92&&fs>10){fs--;t.font='600 '+fs+'px Inter'}
@@ -36,7 +36,7 @@
       var pin=new T.Mesh(new T.CircleGeometry(.14,16),MAT.lamp);pin.rotation.x=Math.PI/2;pin.position.set(x,Sh.h-.02,pz-.2);scene.add(pin);
       shopVitrine(x,pz,Sh.h);
       col(x-.68,x+.68,pz-.68,pz+.68);
-      addInter(x,pz+.66,'pz',3.4,'View','View edition · '+c.title,function(){openProduct(c)});
+      addInter(x,pz+.66,'pz',3.4,c.edition.buy?'Buy':'View',c.edition.buy?'Buy the first edition':'View edition · '+c.title,function(){openProduct(c)});
     });
     libMerge(ped,MAT.ped);libMerge(tops,M.oak);libMerge(ease,MAT.frame);
 
@@ -57,7 +57,7 @@
     libMerge(stand,MAT.frame);
     Object.keys(tcov).forEach(function(k){var f=tcov[k];libMerge(f.p,new T.MeshBasicMaterial({map:coverTex(f.c,f.l)}))});
     var tgl=glow(tl*1.15,tw*2.4,0xfff0dc,.08);tgl.rotation.x=-Math.PI/2;tgl.position.set(tcx,.905,tz);scene.add(tgl);
-    var lab=libSign(7.6,.2,function(t,W,H){t.fillStyle='#0b0b0c';t.fillRect(0,0,W,H);t.fillStyle='#e9e6e0';t.font='600 '+Math.round(H*.42)+'px Inter';sp(t,'EDITIONS OPEN FOR ORDERING WHEN EACH CHAPTER IS PUBLISHED',W/2,H*.64,Math.round(H*.05))},900);
+    var lab=libSign(7.6,.2,function(t,W,H){t.fillStyle='#0b0b0c';t.fillRect(0,0,W,H);t.fillStyle='#e9e6e0';t.font='600 '+Math.round(H*.42)+'px Inter';sp(t,SITE.store?'THE FIRST EDITION IS AVAILABLE NOW · HARDCOVER & DIGITAL':'EDITIONS OPEN FOR ORDERING WHEN EACH CHAPTER IS PUBLISHED',W/2,H*.64,Math.round(H*.05))},900);
     lab.position.set(tcx,.73,tz+tw/2+.006);scene.add(lab);
     col(tx1-.05,tx2+.05,tz-tw/2-.05,tz+tw/2+.05);
     floorGlow(tcx,tz,tl+2,3.2,0xfff0dc,.12);
@@ -73,7 +73,7 @@
     ledges.forEach(function(y){var g=spot(sl*1.05,.75,.32);place(g,ex+.005,y-.38,sc,'nx')});
     var ew=spot(sl*1.1,4.2,.4);place(ew,ex+.02,2.2,sc,'nx');
     col(ex-.3,Sh.x2,sz1-.2,sz0+.2);
-    libPlaque(Sh,'e',-54.9,2.6,3.4,1.3,'PRINT EDITIONS','Coming Soon','Every Chapter Matters.');
+    libPlaque(Sh,'e',-54.9,2.6,3.4,1.3,'PRINT EDITIONS',SITE.store?'Now Available':'Coming Soon','Every Chapter Matters.');
 
     /* --- cash & wrap counter on the west wall --- */
     var kx=8.75,kz=-45.2,kl=4.2,kd=1.0,kb=[];
@@ -87,8 +87,8 @@
     var kc=plane(.3,.39,coverTex(CH[0],false),true);kc.rotation.x=-Math.PI/2;kc.position.set(kx-.05,1.082,kz+1.05);scene.add(kc);
     libLamp(kx-.2,1.03,kz,.38);
     col(Sh.x1,kx+kd/2+.06,kz-kl/2-.05,kz+kl/2+.05);
-    libPlaque(Sh,'w',kz,2.6,3,1.3,'THE COUNTER','Your cart','Shipping & returns');
-    addInter(kx+kd/2+.05,kz,'px',3.2,'Cart','Your cart',openCart);
+    libPlaque(Sh,'w',kz,2.6,3,1.3,'THE COUNTER',SITE.store?'Order here':'Your cart','Shipping & returns');
+    addInter(kx+kd/2+.05,kz,'px',3.2,SITE.store?'Buy':'Cart',SITE.store?'Buy the magazine':'Your cart',openCart);
 
     /* one soft, even fill for the room */
     var shl=new T.PointLight(0xfff0dc,.8,22,2);shl.position.set(cx,5,-47.5);scene.add(shl);
