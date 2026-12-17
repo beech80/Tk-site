@@ -143,10 +143,9 @@ def track(o):
     qid = next((t[3:] for t in o['tags'] if t.startswith('qp:')), None)
     if not qid: return True
     if ADVANCE and os.environ['QUANTUM_KEY'].startswith('qp_test_'):
-        for _ in range(6):  # sandbox only: move the practice order along to shipped
-            st, r = quantum('POST', f'/sandbox/orders/{qid}/advance')
-            print(f'   sandbox advance ({st}): {r.get("status") if isinstance(r, dict) else r}')
-            if st != 200 or r.get('status') in ('shipped', 'needs_attention', 'cancelled', 'rejected'): break
+        quantum('POST', f'/orders/{qid}/approve')  # end the review window for the practice order
+        st, r = quantum('POST', f'/sandbox/orders/{qid}/advance', {'to': 'shipped'})
+        print(f'   sandbox advance to shipped ({st}): {r.get("status") or r.get("error") or r}')
     st, r = quantum('GET', f'/orders/{qid}')
     if st != 200:
         print(f' ! {o["name"]}: could not read Quantum order ({st})'); return False
