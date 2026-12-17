@@ -1,0 +1,30 @@
+name: Quantum print orders
+# Sends paid hardcover orders from Shopify to Quantum Production, and copies tracking back to Shopify.
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'   # every 15 minutes
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (price orders, change nothing)'
+        type: boolean
+        default: false
+concurrency:
+  group: quantum-sync
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync orders
+        env:
+          SHOPIFY_STORE: njhh4f-b2.myshopify.com
+          SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
+          SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
+          QUANTUM_KEY: ${{ secrets.QUANTUM_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python3 fulfillment/quantum_sync.py
