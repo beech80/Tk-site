@@ -79,7 +79,7 @@ ORDERS = '''query($q:String!,$after:String){ orders(first:50, after:$after, quer
   pageInfo{ hasNextPage endCursor }
   nodes{ id legacyResourceId name tags
     shippingLine{ title }
-    shippingAddress{ name company address1 address2 city provinceCode zip countryCodeV2 phone }
+    shippingAddress{ name company address1 address2 city provinceCode zip countryCodeV2 }
     lineItems(first:50){ nodes{ sku quantity } }
     fulfillmentOrders(first:10){ nodes{ id status lineItems(first:50){ nodes{ id remainingQuantity lineItem{ sku } } } } } } } }'''
 
@@ -121,7 +121,7 @@ def send(o):
     ship_to = {k: v for k, v in {
         'name': a['name'], 'company': a.get('company'), 'line1': a['address1'], 'line2': a.get('address2'),
         'city': a['city'], 'state': a.get('provinceCode'), 'postal_code': a['zip'],
-        'country': a['countryCodeV2'], 'phone': a.get('phone')}.items() if v}
+        'country': a['countryCodeV2']}.items() if v}
     title = ((o.get('shippingLine') or {}).get('title') or '').lower()
     body = {'external_id': o['name'][:50],
             'shipping_method': 'overnight' if 'overnight' in title else 'express' if 'express' in title else 'standard',
