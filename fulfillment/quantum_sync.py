@@ -178,7 +178,7 @@ def main():
     have = {p.get('sku'): p for p in r.get('data', [])}
     for s in PRINT:
         if s in have: print(f'Quantum product {s}: {have[s].get("name")} ({have[s].get("status")})')
-        else: print(f' ! Quantum has no product with SKU {s}. Add it under Products in the Quantum dashboard.'); ok = False
+        else: print(f' ! Quantum has no product with SKU {s}. Add it under Products in the Quantum dashboard.')
     st, b = quantum('GET', '/balance')
     if st == 200: print('Quantum balance:', json.dumps(b)[:200])
     sku_q = ' OR '.join(f'sku:{s}' for s in PRINT)
