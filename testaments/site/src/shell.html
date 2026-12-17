@@ -430,6 +430,9 @@ kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 
   .chip{height:36px;padding:0 12px;font-size:10.5px;letter-spacing:.14em}
   .tbtns{gap:6px}
 }
+#bSound{display:inline-flex;align-items:center;gap:7px}#bSound .ico{display:none}
+@media (max-width:600px){#bSound .t{display:none}#bSound .ico{display:block}#bSound{padding:0 11px}.tbtns .chip{padding:0 11px;letter-spacing:.1em}}
+#bCart.buy{background:#6e42a3;border-color:#9a72d6;color:#fff;box-shadow:0 0 18px -4px rgba(154,114,214,.7)}
 @media (pointer:coarse){.chip{min-width:44px}.toast{top:calc(env(safe-area-inset-top,0px) + 176px)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}.roomcard .n{clip-path:none!important}}
 
@@ -505,7 +508,7 @@ kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 
   <div class="intro" id="intro" hidden>
     <p class="mark big">TESTAMENTS</p>
     <p class="q">Every person carries a story. Every chapter reveals a journey.</p>
-    <div class="row"><button class="btn glow" id="goIn" type="button">Enter the Gallery <span aria-hidden="true">→</span></button><button class="btn" id="goAbout" type="button">About TESTAMENTS</button></div>
+    <div class="row"><button class="btn glow" id="goIn" type="button">Enter the Gallery <span aria-hidden="true">→</span></button><button class="btn" id="goAbout" type="button">About TESTAMENTS</button><button class="btn" id="goBuy" type="button" hidden>Buy the magazine</button></div>
     <label class="check"><input type="checkbox" id="skipIn"> Go straight to the lobby next time</label>
     <p class="launch" id="introLaunch"></p>
   </div>

@@ -102,7 +102,7 @@
     document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('button,a,[role=button]');if(b&&b.id!=='bSound')audClick()},true);
     /* HUD toggle, styled like the other chips */
     var tb=document.querySelector('.tbtns');if(!tb)return;
-    var btn=document.createElement('button');btn.className='chip';btn.id='bSound';btn.type='button';btn.textContent='Sound';
+    var btn=document.createElement('button');btn.className='chip';btn.id='bSound';btn.type='button';btn.innerHTML='<svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg><span class="t">Sound</span>';
     var show=function(){btn.setAttribute('aria-pressed',String(AUD.on));btn.setAttribute('aria-label',AUD.on?'Sound on':'Sound off');btn.title=AUD.on?'Sound on':'Sound off';btn.style.textDecoration=AUD.on?'':'line-through';btn.style.opacity=AUD.on?'':'.6'};show();
     btn.addEventListener('click',function(){AUD.on=!AUD.on;store('t.sound',AUD.on?'1':'0');show();if(AUD.on){audInit();audApply();setTimeout(audClick,50)}else audApply();canvas.focus({preventScroll:true})});
     tb.insertBefore(btn,tb.firstChild);

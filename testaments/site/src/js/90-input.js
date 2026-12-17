@@ -59,6 +59,7 @@
     ['gesturestart','gesturechange'].forEach(function(n){document.addEventListener(n,function(e){if(!topDialog())e.preventDefault()})});
     $('act').addEventListener('click',interact);
     $('goIn').addEventListener('click',walkIn);
+    if(SITE.store){$('goBuy').hidden=false;$('goBuy').addEventListener('click',openCart)}updCart();
     $('goAbout').addEventListener('click',function(){S.skipIntro=$('skipIn').checked;save();var s=SPAWN.about;doorT=1;play();teleport(s[0],s[1],s[2])});
     $('skiphint').addEventListener('click',skipAnim);
     $('bMap').addEventListener('click',openMap);$('bMenu').addEventListener('click',openMenu);$('bCart').addEventListener('click',openCart);$('mini').addEventListener('click',openMap);
