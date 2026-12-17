@@ -172,6 +172,15 @@ def main():
     mode = 'SANDBOX' if os.environ['QUANTUM_KEY'].startswith('qp_test_') else 'LIVE'
     print(f'Quantum sync ({mode}{", dry run" if DRY else ""}) for {STORE}')
     ok = True
+    st, r = quantum('GET', '/products')
+    if st != 200:
+        print(f' ! Quantum key check failed ({st}): {json.dumps(r)[:300]}'); sys.exit(1)
+    have = {p.get('sku'): p for p in r.get('data', [])}
+    for s in PRINT:
+        if s in have: print(f'Quantum product {s}: {have[s].get("name")} ({have[s].get("status")})')
+        else: print(f' ! Quantum has no product with SKU {s}. Add it under Products in the Quantum dashboard.'); ok = False
+    st, b = quantum('GET', '/balance')
+    if st == 200: print('Quantum balance:', json.dumps(b)[:200])
     sku_q = ' OR '.join(f'sku:{s}' for s in PRINT)
     print('Sending new orders...')
     for o in orders(f'financial_status:paid fulfillment_status:unfulfilled -tag:quantum-sent -tag:quantum-error ({sku_q})'):
