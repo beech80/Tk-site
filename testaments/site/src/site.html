@@ -575,7 +575,12 @@ var SITE = {
   photosOnWalls: false,        // true shows the photographs below anywhere in the museum (walls, chapters, magazine preview)
   contactEmail: 'testamentmagazines@gmail.com',
   forms: { contact: 'https://formsubmit.co/ajax/testamentmagazines@gmail.com', newsletter: 'https://formsubmit.co/ajax/testamentmagazines@gmail.com' },   // messages and sign-ups are emailed through FormSubmit
-  instagram: 'https://www.instagram.com/testamentsmagazine/'
+  instagram: 'https://www.instagram.com/testamentsmagazine/',
+  /* Shopify checkout links (cart permalinks go straight to checkout). Printing and shipping are handled by the print partner connected in Shopify. */
+  store: {
+    hardcover: { label:'Hardcover', price:39.99, url:'https://njhh4f-b2.myshopify.com/cart/68375646961978:1', note:'Printed and shipped to your door' },
+    digital:   { label:'Digital edition (PDF)', price:15.99, url:'https://njhh4f-b2.myshopify.com/cart/68375649452346:1', note:'Instant download after purchase' }
+  }
 };
 var PHOTOS = [
   {id:'wall-upward',     w:2000,h:1333, alt:'A person in a green beanie and glasses stands against a textured wall, looking up into warm light.', chapter:null},
@@ -591,7 +596,7 @@ var PHOTOS = [
 /* status: 'draft' (hidden) | 'coming-soon' | 'published' | 'archived'.  To hang a photo in a chapter room, set PHOTOS[].chapter to its slug. */
 var CHAPTERS = [
   {num:'001', slug:'flourish', title:'Coming Soon', subjects:[], status:'coming-soon', progress:'Photography complete. Publication date to be confirmed.', intro:null, release:null, video:null, readable:false,
-   edition:{price:null, currency:'USD', stock:null, state:'coming-soon'}},
+   edition:{price:39.99, currency:'USD', stock:null, state:'available', buy:true, name:'The First Edition'}},
   {num:'002', slug:'becoming', title:'Coming Soon', subjects:[], status:'coming-soon', progress:'In development. Publication date to be confirmed.', intro:null, release:null, video:null, readable:false,
    edition:{price:null, currency:'USD', stock:null, state:'coming-soon'}},
   {num:'003', slug:'freedom', title:'Coming Soon', subjects:[], status:'coming-soon', progress:'Interview filmed. Editorial production in progress.', intro:null, release:null, video:null, readable:false,
@@ -2736,7 +2741,7 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
       var cv=plane(.88,1.15,coverTex(c,i%2===1),true);cv.position.set(x,1.67,pz-.093);cv.rotation.x=-.14;scene.add(cv);
       var ha=glow(2.2,2.6,0xfff1dc,.16);ha.position.set(x,1.7,pz-.2);scene.add(ha);
       var pl=libSign(1.17,.9,function(t,W,H){t.fillStyle='#0b0b0c';t.fillRect(0,0,W,H);t.fillStyle='#d4d0c9';t.font='600 '+Math.round(H*.075)+'px Inter';sp(t,chLab(c).toUpperCase(),W/2,H*.15,Math.round(H*.022));
-        t.fillStyle='#f8f5ef';t.font='400 '+Math.round(H*.17)+'px "Bodoni Moda"';sp(t,c.title.toUpperCase(),W/2,H*.35,Math.round(H*.015));
+        t.fillStyle='#f8f5ef';t.font='400 '+Math.round(H*.17)+'px "Bodoni Moda"';sp(t,(c.edition.name||c.title).toUpperCase(),W/2,H*.35,Math.round(H*.015));
         t.fillStyle='#c9c6bf';t.font='italic 400 '+Math.round(H*.08)+'px "Bodoni Moda"';t.textAlign='center';t.fillText(who(c),W/2,H*.48);
         t.fillStyle='#b49be0';t.fillRect(W/2-30,H*.55,60,4);
         var pr=shopPrice(c).toUpperCase(),fs=Math.round(H*.1);t.font='600 '+fs+'px Inter';while(t.measureText(pr).width+pr.length*H*.01>W*.92&&fs>10){fs--;t.font='600 '+fs+'px Inter'}
@@ -2746,7 +2751,7 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
       var pin=new T.Mesh(new T.CircleGeometry(.14,16),MAT.lamp);pin.rotation.x=Math.PI/2;pin.position.set(x,Sh.h-.02,pz-.2);scene.add(pin);
       shopVitrine(x,pz,Sh.h);
       col(x-.68,x+.68,pz-.68,pz+.68);
-      addInter(x,pz+.66,'pz',3.4,'View','View edition · '+c.title,function(){openProduct(c)});
+      addInter(x,pz+.66,'pz',3.4,c.edition.buy?'Buy':'View',c.edition.buy?'Buy the first edition':'View edition · '+c.title,function(){openProduct(c)});
     });
     libMerge(ped,MAT.ped);libMerge(tops,M.oak);libMerge(ease,MAT.frame);
 
@@ -2767,7 +2772,7 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
     libMerge(stand,MAT.frame);
     Object.keys(tcov).forEach(function(k){var f=tcov[k];libMerge(f.p,new T.MeshBasicMaterial({map:coverTex(f.c,f.l)}))});
     var tgl=glow(tl*1.15,tw*2.4,0xfff0dc,.08);tgl.rotation.x=-Math.PI/2;tgl.position.set(tcx,.905,tz);scene.add(tgl);
-    var lab=libSign(7.6,.2,function(t,W,H){t.fillStyle='#0b0b0c';t.fillRect(0,0,W,H);t.fillStyle='#e9e6e0';t.font='600 '+Math.round(H*.42)+'px Inter';sp(t,'EDITIONS OPEN FOR ORDERING WHEN EACH CHAPTER IS PUBLISHED',W/2,H*.64,Math.round(H*.05))},900);
+    var lab=libSign(7.6,.2,function(t,W,H){t.fillStyle='#0b0b0c';t.fillRect(0,0,W,H);t.fillStyle='#e9e6e0';t.font='600 '+Math.round(H*.42)+'px Inter';sp(t,SITE.store?'THE FIRST EDITION IS AVAILABLE NOW · HARDCOVER & DIGITAL':'EDITIONS OPEN FOR ORDERING WHEN EACH CHAPTER IS PUBLISHED',W/2,H*.64,Math.round(H*.05))},900);
     lab.position.set(tcx,.73,tz+tw/2+.006);scene.add(lab);
     col(tx1-.05,tx2+.05,tz-tw/2-.05,tz+tw/2+.05);
     floorGlow(tcx,tz,tl+2,3.2,0xfff0dc,.12);
@@ -2783,7 +2788,7 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
     ledges.forEach(function(y){var g=spot(sl*1.05,.75,.32);place(g,ex+.005,y-.38,sc,'nx')});
     var ew=spot(sl*1.1,4.2,.4);place(ew,ex+.02,2.2,sc,'nx');
     col(ex-.3,Sh.x2,sz1-.2,sz0+.2);
-    libPlaque(Sh,'e',-54.9,2.6,3.4,1.3,'PRINT EDITIONS','Coming Soon','Every Chapter Matters.');
+    libPlaque(Sh,'e',-54.9,2.6,3.4,1.3,'PRINT EDITIONS',SITE.store?'Now Available':'Coming Soon','Every Chapter Matters.');
 
     /* --- cash & wrap counter on the west wall --- */
     var kx=8.75,kz=-45.2,kl=4.2,kd=1.0,kb=[];
@@ -2797,8 +2802,8 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
     var kc=plane(.3,.39,coverTex(CH[0],false),true);kc.rotation.x=-Math.PI/2;kc.position.set(kx-.05,1.082,kz+1.05);scene.add(kc);
     libLamp(kx-.2,1.03,kz,.38);
     col(Sh.x1,kx+kd/2+.06,kz-kl/2-.05,kz+kl/2+.05);
-    libPlaque(Sh,'w',kz,2.6,3,1.3,'THE COUNTER','Your cart','Shipping & returns');
-    addInter(kx+kd/2+.05,kz,'px',3.2,'Cart','Your cart',openCart);
+    libPlaque(Sh,'w',kz,2.6,3,1.3,'THE COUNTER',SITE.store?'Order here':'Your cart','Shipping & returns');
+    addInter(kx+kd/2+.05,kz,'px',3.2,SITE.store?'Buy':'Cart',SITE.store?'Buy the magazine':'Your cart',openCart);
 
     /* one soft, even fill for the room */
     var shl=new T.PointLight(0xfff0dc,.8,22,2);shl.position.set(cx,5,-47.5);scene.add(shl);
@@ -2900,24 +2905,29 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
     $('ovIn').querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){openChapter(chap(b.dataset.c))})})}
   function shareBind(){var cp=$('ovIn').querySelector('[data-copy]'),m=$('ovIn').querySelector('[data-copied]');if(cp)cp.addEventListener('click',function(){var t=cp.dataset.copy;try{navigator.clipboard.writeText(t).then(function(){m.textContent='Link copied'},function(){m.textContent=t})}catch(e){m.textContent=t}});var sh=$('ovIn').querySelector('[data-share]');if(sh)sh.addEventListener('click',function(){navigator.share({title:'TESTAMENTS',url:sh.dataset.share}).catch(function(){})})}
   var CART=[];
+  function buyHTML(){var S=SITE.store||{};return ['hardcover','digital'].filter(function(k){return S[k]&&S[k].url}).map(function(k,i){var o=S[k];
+      return '<a class="btn'+(i?'':' solid')+'" href="'+esc(o.url)+'" target="_blank" rel="noopener" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;text-decoration:none"><b>'+esc(o.label)+' · '+money({price:o.price,currency:'USD'})+'</b><small style="opacity:.75;font-size:12px;letter-spacing:.02em;text-transform:none">'+esc(o.note)+'</small></a>'}).join('')}
   function openProduct(c){
-    var e=c.edition,can=(e.state==='available'&&e.price!=null&&e.stock!==0)||(e.state==='preorder'&&e.price!=null);
-    openOv('product','<div class="split"><div style="max-width:340px">'+coverHTML(c)+'</div><div><span class="lbl kick">Print edition'+(chLab(c)?' · '+chLab(c):'')+'</span><h2 style="text-transform:uppercase;letter-spacing:.06em">'+esc(c.title)+'</h2><p style="font-family:var(--display);font-style:italic;font-size:22px">'+esc(who(c))+'</p><p style="font-family:var(--display);font-size:30px;margin-top:22px">'+(e.price!=null?money(e):'Price to be announced')+'</p>'+
+    var e=c.edition,buy=!!(e.buy&&SITE.store),can=(e.state==='available'&&e.price!=null&&e.stock!==0)||(e.state==='preorder'&&e.price!=null),ttl=e.name||c.title;
+    openOv('product','<div class="split"><div style="max-width:340px">'+coverHTML(c)+'</div><div><span class="lbl kick">'+(buy?'Now available':'Print edition'+(chLab(c)?' · '+chLab(c):''))+'</span><h2 style="text-transform:uppercase;letter-spacing:.06em">'+esc(ttl)+'</h2><p style="font-family:var(--display);font-style:italic;font-size:22px">'+esc(buy?'Hardcover and digital':who(c))+'</p><p style="font-family:var(--display);font-size:30px;margin-top:22px">'+(buy?'From '+money({price:SITE.store.digital.price,currency:'USD'}):e.price!=null?money(e):'Price to be announced')+'</p>'+
+      (buy?'<dl class="meta"><dt>Hardcover</dt><dd>'+money({price:SITE.store.hardcover.price,currency:'USD'})+' · printed and shipped to you</dd><dt>Digital</dt><dd>'+money({price:SITE.store.digital.price,currency:'USD'})+' · PDF, instant download</dd><dt>Pages</dt><dd>40</dd><dt>Size</dt><dd>8.5 × 11 in</dd></dl>'+
+        '<div style="display:flex;gap:12px;flex-wrap:wrap">'+buyHTML()+'</div><p class="muted" style="font-size:13px;margin-top:14px">Secure checkout by Shopify opens in a new tab.</p>':
       '<dl class="meta"><dt>Availability</dt><dd><span class="dot">'+esc(edState(c))+'</span></dd><dt>Pages</dt><dd>About 24</dd><dt>Format</dt><dd>Printed magazine; soft-touch finish under consideration</dd><dt>First run</dt><dd>Limited; quantity to be confirmed</dd><dt>Ships from</dt><dd>Packed and shipped by TESTAMENTS</dd></dl>'+
       (can?'<div style="display:flex;gap:12px;flex-wrap:wrap"><div class="qty"><button type="button" data-q="-1" aria-label="Decrease quantity">−</button><input id="qty" type="number" min="1" value="1" aria-label="Quantity"><button type="button" data-q="1" aria-label="Increase quantity">+</button></div><button class="btn solid" type="button" id="addCart">Add to cart</button></div>':
-        '<div style="display:flex;gap:12px;flex-wrap:wrap"><span class="btn" aria-disabled="true">Not yet available</span><button class="btn solid" type="button" id="notify">Notify me</button></div>')+
-      '<p class="muted" style="font-size:13px;margin-top:18px">Editions open for ordering when each chapter is published. <button class="tl" type="button" id="shipInfo">Shipping &amp; returns</button></p></div></div>');
+        '<div style="display:flex;gap:12px;flex-wrap:wrap"><span class="btn" aria-disabled="true">Not yet available</span><button class="btn solid" type="button" id="notify">Notify me</button></div>'))+
+      '<p class="muted" style="font-size:13px;margin-top:18px">'+(buy?'':'Editions open for ordering when each chapter is published. ')+'<button class="tl" type="button" id="shipInfo">Shipping &amp; returns</button></p></div></div>');
     var n=$('notify');if(n)n.addEventListener('click',function(){openInfo('news')});$('shipInfo').addEventListener('click',function(){openInfo('ship')});
     var q=$('qty');if(q){$('ovIn').querySelectorAll('[data-q]').forEach(function(b){b.addEventListener('click',function(){q.value=Math.max(1,(+q.value||1)+(+b.dataset.q))})});$('addCart').addEventListener('click',function(){CART.push({c:c,q:+q.value||1});updCart();openCart()})}
   }
   function updCart(){var n=CART.reduce(function(a,b){return a+b.q},0);$('bCart').textContent=n?'Cart · '+n:'Cart';$('bCart').hidden=!n;$('bCart').setAttribute('aria-label','Cart, '+n+' items')}
-  function openCart(){openOv('cart',CART.length?'<span class="lbl kick">Your cart</span><h2>Cart</h2>'+CART.map(function(i){return '<p style="padding:12px 0;border-top:1px solid rgba(255,255,255,.14)">'+esc(i.c.title)+' × '+i.q+'</p>'}).join('')+'<p class="empty">Checkout is not connected yet. Nothing has been charged.</p>':'<span class="lbl kick">Your cart</span><h2>Your cart is empty.</h2><p class="muted" style="margin:12px 0 22px;max-width:44ch">Print editions open for ordering when each chapter is published. Walk to the Museum Shop to see them.</p><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn solid" type="button" id="toShop">Walk to the shop</button><button class="btn" type="button" id="toNews">Be told first</button></div>','narrow');
+  function openCart(){if(SITE.store&&!CART.length){openOv('cart','<span class="lbl kick">The counter</span><h2>Own TESTAMENTS.</h2><p class="muted" style="margin:12px 0 22px;max-width:46ch">The first edition is available now: a 40-page hardcover printed and shipped to your door, or the digital edition as an instant PDF download.</p><div style="display:flex;gap:12px;flex-wrap:wrap">'+buyHTML()+'</div><p class="muted" style="font-size:13px;margin-top:14px">Secure checkout by Shopify opens in a new tab. <button class="tl" type="button" id="shipInfo">Shipping &amp; returns</button></p>','narrow');$('shipInfo').addEventListener('click',function(){openInfo('ship')});return}
+    openOv('cart',CART.length?'<span class="lbl kick">Your cart</span><h2>Cart</h2>'+CART.map(function(i){return '<p style="padding:12px 0;border-top:1px solid rgba(255,255,255,.14)">'+esc(i.c.title)+' × '+i.q+'</p>'}).join('')+'<p class="empty">Checkout is not connected yet. Nothing has been charged.</p>':'<span class="lbl kick">Your cart</span><h2>Your cart is empty.</h2><p class="muted" style="margin:12px 0 22px;max-width:44ch">Print editions open for ordering when each chapter is published. Walk to the Museum Shop to see them.</p><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn solid" type="button" id="toShop">Walk to the shop</button><button class="btn" type="button" id="toNews">Be told first</button></div>','narrow');
     var a=$('toShop');if(a)a.addEventListener('click',function(){travel('shop')});var b=$('toNews');if(b)b.addEventListener('click',function(){openInfo('news')})}
   var INFO={
-    faq:['FAQ','<div class="faq">'+[['What is TESTAMENTS?','An independent magazine that tells the stories behind people through personal interviews, intimate conversations and cinematic photography. Each chapter focuses on one person, or occasionally two.'],['Who is featured?','TESTAMENTS selects and approaches the people it features through its own editorial process. A person’s place here isn’t decided by wealth, status or following. Ordinary people have extraordinary stories too.'],['When does TESTAMENTS launch?',pre?'TESTAMENTS is planned to open on '+launchTxt+'. The date may move; the newsletter will always have the latest.':'TESTAMENTS is open. New chapters are added as they are published.'],['How often are chapters released?','The plan is one new chapter each month.'],['Can I buy a printed copy?','Printed editions of about twenty-four pages are planned in small runs. They aren’t on sale yet; prices and availability will be announced when each edition opens.'],['How do I move around the museum?','On a computer: W A S D or the arrow keys to walk, the mouse to look, E to interact and M for the map. On a phone: the circle on the left walks, drag to look, and tap the floor to walk there.']].map(function(q){return '<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('')+'</div>'],
+    faq:['FAQ','<div class="faq">'+[['What is TESTAMENTS?','An independent magazine that tells the stories behind people through personal interviews, intimate conversations and cinematic photography. Each chapter focuses on one person, or occasionally two.'],['Who is featured?','TESTAMENTS selects and approaches the people it features through its own editorial process. A person’s place here isn’t decided by wealth, status or following. Ordinary people have extraordinary stories too.'],['When does TESTAMENTS launch?',pre?'TESTAMENTS is planned to open on '+launchTxt+'. The date may move; the newsletter will always have the latest.':'TESTAMENTS is open. New chapters are added as they are published.'],['How often are chapters released?','The plan is one new chapter each month.'],['Can I buy a copy?',SITE.store?'Yes. The first edition is available as a 40-page hardcover ($39.99, printed and shipped to you) or as a digital PDF ($15.99, instant download). Walk to the Museum Shop, or tap the counter there, to order.':'Printed editions are planned in small runs. They aren’t on sale yet; prices and availability will be announced when each edition opens.'],['How do I move around the museum?','On a computer: W A S D or the arrow keys to walk, the mouse to look, E to interact and M for the map. On a phone: the circle on the left walks, drag to look, and tap the floor to walk there.']].map(function(q){return '<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>'}).join('')+'</div>'],
     news:['The Next Chapter','<p class="muted" style="max-width:52ch;margin-bottom:20px">An occasional letter: new chapters as they’re released, print editions when they become available, and selected notes from behind the camera.</p><form class="js-news" novalidate><div class="form"><div class="f full"><label for="nlE">Email address</label><input id="nlE" name="email" type="email" autocomplete="email" required></div><div class="f full"><label class="consent"><input type="checkbox" name="consent" id="nlC" required><span>I agree to receive The Next Chapter by email. Every letter includes an unsubscribe link.</span></label></div></div><input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true"><div style="margin-top:22px"><button class="btn solid" type="submit">Subscribe</button></div><p class="msg" role="status"></p></form>'],
     stock:['Stockists',STOCKISTS.length?STOCKISTS.map(function(s){return '<p style="padding:12px 0;border-top:1px solid rgba(255,255,255,.14)"><b>'+esc(s.name)+'</b><br><span class="muted">'+esc(s.address)+'</span></p>'}).join(''):'<p class="empty">TESTAMENTS will be available at selected local businesses. Locations will be listed here once they are confirmed. To carry TESTAMENTS, choose “Retail partnerships” at the contact wall in the lobby.</p>'],
-    ship:['Shipping & Returns','<span class="draft">Draft for review before launch</span><div class="prose"><h3>Shipping</h3><p>Orders will be packed and shipped directly by TESTAMENTS. Shipping costs and delivery regions will be shown at checkout once the shop opens, and every order will receive tracking information.</p><h3>Returns</h3><p>If an edition arrives damaged, write to us through Order support at the contact wall and we’ll make it right. The full returns policy will be published before the shop opens.</p></div>'],
+    ship:['Shipping & Returns','<div class="prose"><h3>Shipping</h3><p>Hardcover editions are printed to order by our print partner and shipped directly to you. Shipping costs and delivery times are shown at checkout, and every order receives tracking information by email. The digital edition is delivered by email as a download link right after purchase.</p><h3>Returns</h3><p>If an edition arrives damaged, write to us through Order support at the contact wall and we’ll make it right. Because each copy is printed to order, we can’t accept returns for change of mind, but any damaged or misprinted copy will be replaced. Digital editions are non-refundable once downloaded.</p></div>'],
     privacy:['Privacy','<span class="draft">Draft for review before launch</span><div class="prose"><p>We collect only what you choose to send: your email address if you subscribe, the details you enter at the contact wall, and, once the shop opens, what’s needed to fulfil an order. We use it to reply, to send the newsletter you asked for, and to deliver orders. We don’t sell your information. Payments will be handled by a payment provider; TESTAMENTS never sees or stores card details. You can unsubscribe at any time and ask us to delete what we hold.</p><p>Your museum settings are saved only in your own browser.</p></div>'],
     terms:['Terms','<span class="draft">Draft for review before launch</span><div class="prose"><p>The interviews, photographs, films and designs in TESTAMENTS belong to TESTAMENTS and the people who made them. Please don’t reproduce them without permission. Sharing links to rooms and chapters is always welcome. Every story here belongs to a real person who agreed to share it; please treat them with respect. Terms of sale will be published before the shop opens.</p></div>'],
     access:['Accessibility','<div class="prose"><p>The museum can be explored with a keyboard alone (W A S D or arrow keys, E, M and Escape), with a mouse, or by touch. Walking speed, look sensitivity and graphics quality can be changed in the menu, and reduced motion removes the walking animations and camera moves. Every photograph has a written description beneath it in the viewer. If anything is hard to use, please tell us at the contact wall in the lobby.</p></div>']
