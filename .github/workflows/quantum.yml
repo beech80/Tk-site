@@ -9,6 +9,10 @@ on:
         description: 'Dry run (price orders, change nothing)'
         type: boolean
         default: false
+      sandbox_advance:
+        description: 'Sandbox key only: move practice orders through to shipped'
+        type: boolean
+        default: false
 concurrency:
   group: quantum-sync
   cancel-in-progress: false
@@ -27,4 +31,5 @@ jobs:
           SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
           QUANTUM_KEY: ${{ secrets.QUANTUM_KEY }}
           DRY_RUN: ${{ inputs.dry_run }}
+          SANDBOX_ADVANCE: ${{ inputs.sandbox_advance }}
         run: python3 fulfillment/quantum_sync.py
