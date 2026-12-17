@@ -19,9 +19,10 @@ API_VERSION = '2025-10'
 QUANTUM = 'https://api.quantum-production.com/v1'
 DRY = os.environ.get('DRY_RUN', '').lower() in ('1', 'true', 'yes')
 
-# Shopify SKU -> what Quantum prints. The Quantum product must use the same SKU code.
+# Shopify SKU -> the Quantum product (its SKU code in the Quantum dashboard) and the print files.
 PRINT = {
     'TESTAMENTS-CH1-HC': {
+        'quantum_sku': 'TESTAMENT-HC-8.5X11-MATTE-SIDE-SEWN',   # Hardcover 8.5x11, matte, side-sewn
         'page_count': 38,
         'interior_url': 'https://cdn.shopify.com/s/files/1/1036/6225/6442/files/testaments-ch1-interior.pdf?v=1797541542',
         'cover_url': 'https://cdn.shopify.com/s/files/1/1036/6225/6442/files/testaments-ch1-cover.pdf?v=1797541541',
@@ -106,6 +107,11 @@ def print_items(o):
         if li['sku'] in PRINT: qty[li['sku']] = qty.get(li['sku'], 0) + li['quantity']
     return qty
 
+def qitem(s, n):
+    p = PRINT[s]
+    return {'sku': p['quantum_sku'], 'quantity': n, 'page_count': p['page_count'],
+            'interior_url': p['interior_url'], 'cover_url': p['cover_url']}
+
 def send(o):
     qty = print_items(o)
     a = o['shippingAddress']
@@ -119,7 +125,7 @@ def send(o):
     body = {'external_id': o['name'][:50],
             'shipping_method': 'overnight' if 'overnight' in title else 'express' if 'express' in title else 'standard',
             'ship_to': ship_to,
-            'items': [dict(sku=s, quantity=n, **PRINT[s]) for s, n in qty.items()]}
+            'items': [qitem(s, n) for s, n in qty.items()]}
     if DRY:
         st, r = quantum('POST', '/orders/estimate', body)
         print(f'   [dry run] estimate {st}: {json.dumps(r.get("charges", r))[:400]}'); return st == 200
@@ -176,11 +182,17 @@ def main():
     if st != 200:
         print(f' ! Quantum key check failed ({st}): {json.dumps(r)[:300]}'); sys.exit(1)
     have = {p.get('sku'): p for p in r.get('data', [])}
-    for s in PRINT:
+    for s in (p['quantum_sku'] for p in PRINT.values()):
         if s in have: print(f'Quantum product {s}: {have[s].get("name")} ({have[s].get("status")})')
         else: print(f' ! Quantum has no product with SKU {s}. Add it under Products in the Quantum dashboard.'); print('   Products this key can see:', [(p.get('sku'), p.get('name'), p.get('status')) for p in r.get('data', [])] or 'none')
     st, b = quantum('GET', '/balance')
     if st == 200: print('Quantum balance:', json.dumps(b)[:200])
+    if DRY:  # price a sample order so the SKU, files and shipping are checked end to end
+        st, e = quantum('POST', '/orders/estimate', {'external_id': 'test', 'shipping_method': 'standard',
+            'ship_to': {'name': 'Test Customer', 'line1': '1 Market St', 'city': 'Philadelphia', 'state': 'PA', 'postal_code': '19106', 'country': 'US'},
+            'items': [qitem(s, 1) for s in PRINT]})
+        print(f'Sample estimate ({st}):', json.dumps(e.get('charges', e))[:500])
+        if st != 200: ok = False
     sku_q = ' OR '.join(f'sku:{s}' for s in PRINT)
     print('Sending new orders...')
     for o in orders(f'financial_status:paid fulfillment_status:unfulfilled -tag:quantum-sent -tag:quantum-error ({sku_q})'):
