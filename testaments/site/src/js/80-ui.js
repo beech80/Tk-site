@@ -123,8 +123,19 @@
     if(form.company&&form.company.value){msg.className='msg ok';msg.textContent='Thank you.';return}
     var url=SITE.forms[kind];
     if(!url){msg.className='msg err';msg.textContent=(kind==='newsletter'?'Sign-up':'This form')+' isn’t connected yet, so nothing was sent.'+(pre?' It opens with the launch on '+launchTxt+'.':'');return}
-    var fd=new FormData(form);fd.delete('company');fd.append('_subject',kind==='newsletter'?'TESTAMENTS · New newsletter sign-up':'TESTAMENTS · '+(fd.get('topic')||'New message'));fd.append('_template','table');fd.append('_captcha','false');msg.className='msg';msg.textContent='Sending…';
-    fetch(url,{method:'POST',body:fd,headers:{Accept:'application/json'}}).then(function(r){if(!r.ok)throw 0;msg.className='msg ok';msg.textContent=done;form.reset()}).catch(function(){msg.className='msg err';msg.textContent='That didn’t go through. Please check your connection and try again.'});
+    var fd=new FormData(form);fd.delete('company');var subj=kind==='newsletter'?'TESTAMENTS · New newsletter sign-up':'TESTAMENTS · '+(fd.get('topic')||'New message');
+    var w3=SITE.forms.web3formsKey;
+    if(w3){url='https://api.web3forms.com/submit';fd.append('access_key',w3);fd.append('subject',subj);fd.append('from_name','TESTAMENTS website');fd.append('botcheck','')}
+    else{fd.append('_subject',subj);fd.append('_template','table');fd.append('_captcha','false')}
+    msg.className='msg';msg.textContent='Sending…';
+    var btn=form.querySelector('[type=submit]');if(btn)btn.disabled=true;
+    var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},15000);
+    var fail=function(){clearTimeout(tm);if(btn)btn.disabled=false;
+      /* never leave people stuck: offer their own email app with everything filled in */
+      var lines=[];fd.forEach(function(v,k){if(/^(_|access_key|botcheck|from_name|subject$)/.test(k))return;if(typeof v==='string'&&v)lines.push(k+': '+v)});
+      var to=SITE.contactEmail||'',href='mailto:'+to+'?subject='+encodeURIComponent(kind==='newsletter'?'Add me to The Next Chapter':subj)+'&body='+encodeURIComponent(lines.join('\n'));
+      msg.className='msg err';msg.textContent='The form couldn’t send right now. ';var a=document.createElement('a');a.href=href;a.textContent='Send it by email instead';a.style.textDecoration='underline';msg.appendChild(a);msg.appendChild(document.createTextNode(' ('+to+').'))};
+    fetch(url,{method:'POST',body:fd,headers:{Accept:'application/json'},signal:ctl?ctl.signal:undefined}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||j.success===false||j.success==='false')throw 0})}).then(function(){clearTimeout(tm);if(btn)btn.disabled=false;msg.className='msg ok';msg.textContent=done;form.reset()}).catch(fail);
   }
   function bindForms(){
     $('ovIn').querySelectorAll('.js-form').forEach(function(form){form.addEventListener('submit',function(e){e.preventDefault();var ok=true,first=null;
