@@ -2956,7 +2956,7 @@ var STOCKISTS = [];   // confirmed partners only: {name, address}
     if(!url){msg.className='msg err';msg.textContent=(kind==='newsletter'?'Sign-up':'This form')+' isn’t connected yet, so nothing was sent.'+(pre?' It opens with the launch on '+launchTxt+'.':'');return}
     var fd=new FormData(form);fd.delete('company');var subj=kind==='newsletter'?'TESTAMENTS · New newsletter sign-up':'TESTAMENTS · '+(fd.get('topic')||'New message');
     var w3=SITE.forms.web3formsKey;
-    if(w3){url='https://api.web3forms.com/submit';fd.append('access_key',w3);fd.append('subject',subj);fd.append('from_name','TESTAMENTS website');fd.append('botcheck','')}
+    if(w3){url='https://api.web3forms.com/submit';fd.append('access_key',w3);fd.append('subject',subj);fd.append('from_name','TESTAMENTS website')}
     else{fd.append('_subject',subj);fd.append('_template','table');fd.append('_captcha','false')}
     msg.className='msg';msg.textContent='Sending…';
     var btn=form.querySelector('[type=submit]');if(btn)btn.disabled=true;
