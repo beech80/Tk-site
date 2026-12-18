@@ -7,7 +7,7 @@ var SITE = {
   chapterLabels: false,        // true shows "Chapter 001" labels and numbers
   photosOnWalls: false,        // true shows the photographs below anywhere in the museum (walls, chapters, magazine preview)
   contactEmail: 'testamentmagazines@gmail.com',
-  forms: { contact: 'https://formsubmit.co/ajax/testamentmagazines@gmail.com', newsletter: 'https://formsubmit.co/ajax/testamentmagazines@gmail.com', web3formsKey: '0f47c52e-41ae-4c46-bb00-ecaaa2ac5001', formspree: '' },   // paste a Web3Forms access key here to switch providers   // messages and sign-ups are emailed through FormSubmit
+  forms: { contact: 'https://formsubmit.co/ajax/testamentmagazines@gmail.com', newsletter: 'https://formsubmit.co/ajax/testamentmagazines@gmail.com', web3formsKey: '0f47c52e-41ae-4c46-bb00-ecaaa2ac5001', formspree: 'https://formspree.io/f/xjyrealp' },   // paste a Web3Forms access key here to switch providers   // messages and sign-ups are emailed through FormSubmit
   instagram: 'https://www.instagram.com/testamentsmagazine/',
   /* Shopify checkout links (cart permalinks go straight to checkout). Printing and shipping are handled by the print partner connected in Shopify. */
   store: {
