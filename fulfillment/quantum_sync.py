@@ -199,11 +199,15 @@ def main():
         print(f'Sample estimate ({st}):', json.dumps(e.get('charges', e))[:500])
         if st != 200: ok = False
     sku_q = ' OR '.join(f'sku:{s}' for s in PRINT)
+    # A sandbox key never prints, so only practice orders (tagged test-order) may use it.
+    # Real customer orders wait untouched until the live key is in place.
+    only = ' tag:test-order' if mode == 'SANDBOX' else ''
+    if only: print('Sandbox key: only orders tagged test-order are handled; real orders wait for the live key.')
     print('Sending new orders...')
-    for o in orders(f'financial_status:paid fulfillment_status:unfulfilled -tag:quantum-sent -tag:quantum-error ({sku_q})'):
+    for o in orders(f'financial_status:paid fulfillment_status:unfulfilled -tag:quantum-sent -tag:quantum-error{only} ({sku_q})'):
         if print_items(o): ok = send(o) and ok
     print('Checking shipments...')
-    for o in orders('tag:quantum-sent -tag:quantum-shipped'):
+    for o in orders('tag:quantum-sent -tag:quantum-shipped' + only):
         ok = track(o) and ok
     print('Done.')
     if not ok: sys.exit(1)  # a failed run makes GitHub email you
