@@ -24,8 +24,8 @@ DRY = os.environ.get('DRY_RUN', '').lower() in ('1', 'true', 'yes')
 PRINT = {
     'TESTAMENTS-CH1-HC': {
         'quantum_sku': 'TESTAMENT-HC-8.5X11-MATTE-SIDE-SEWN',   # Hardcover 8.5x11, matte, side-sewn
-        'page_count': 42,   # title page + 40-page interior + closing page
-        'interior_url': 'https://cdn.shopify.com/s/files/1/1036/6225/6442/files/testaments-ch1-interior-v2.pdf?v=1797553223',
+        'page_count': 40,   # the 40-page INTERIOR file, unchanged
+        'interior_url': 'https://cdn.shopify.com/s/files/1/1036/6225/6442/files/testaments-ch1-interior-40.pdf?v=1797553342',
         'cover_url': 'https://cdn.shopify.com/s/files/1/1036/6225/6442/files/testaments-ch1-cover.pdf?v=1797541541',
     },
 }
