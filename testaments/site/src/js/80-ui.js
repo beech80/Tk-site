@@ -124,8 +124,9 @@
     var url=SITE.forms[kind];
     if(!url){msg.className='msg err';msg.textContent=(kind==='newsletter'?'Sign-up':'This form')+' isn’t connected yet, so nothing was sent.'+(pre?' It opens with the launch on '+launchTxt+'.':'');return}
     var fd=new FormData(form);fd.delete('company');var subj=kind==='newsletter'?'TESTAMENTS · New newsletter sign-up':'TESTAMENTS · '+(fd.get('topic')||'New message');
-    var w3=SITE.forms.web3formsKey;
-    if(w3){url='https://api.web3forms.com/submit';fd.append('access_key',w3);fd.append('subject',subj);fd.append('from_name','TESTAMENTS website')}
+    var w3=SITE.forms.web3formsKey,fs=SITE.forms.formspree;
+    if(fs){url=fs;fd.append('_subject',subj)}
+    else if(w3){url='https://api.web3forms.com/submit';fd.append('access_key',w3);fd.append('subject',subj);fd.append('from_name','TESTAMENTS website')}
     else{fd.append('_subject',subj);fd.append('_template','table');fd.append('_captcha','false')}
     msg.className='msg';msg.textContent='Sending…';
     var btn=form.querySelector('[type=submit]');if(btn)btn.disabled=true;
@@ -135,7 +136,7 @@
       var lines=[];fd.forEach(function(v,k){if(/^(_|access_key|botcheck|from_name|subject$)/.test(k))return;if(typeof v==='string'&&v)lines.push(k+': '+v)});
       var to=SITE.contactEmail||'',href='mailto:'+to+'?subject='+encodeURIComponent(kind==='newsletter'?'Add me to The Next Chapter':subj)+'&body='+encodeURIComponent(lines.join('\n'));
       msg.className='msg err';msg.textContent='The form couldn’t send right now. ';var a=document.createElement('a');a.href=href;a.textContent='Send it by email instead';a.style.textDecoration='underline';msg.appendChild(a);msg.appendChild(document.createTextNode(' ('+to+').'));if(why){var sm=document.createElement('small');sm.style.cssText='display:block;opacity:.55;margin-top:6px;font-size:11px';sm.textContent='Details: '+why;msg.appendChild(sm)}};
-    fetch(url,{method:'POST',body:fd,headers:{Accept:'application/json'},signal:ctl?ctl.signal:undefined}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||j.success===false||j.success==='false')throw new Error((j.message||'error')+' ('+r.status+')')})}).then(function(){clearTimeout(tm);if(btn)btn.disabled=false;msg.className='msg ok';msg.textContent=done;form.reset()}).catch(fail);
+    fetch(url,{method:'POST',body:fd,headers:{Accept:'application/json'},signal:ctl?ctl.signal:undefined}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||j.success===false||j.success==='false')throw new Error((j.message||(j.errors&&j.errors[0]&&j.errors[0].message)||'error')+' ('+r.status+')')})}).then(function(){clearTimeout(tm);if(btn)btn.disabled=false;msg.className='msg ok';msg.textContent=done;form.reset()}).catch(fail);
   }
   function bindForms(){
     $('ovIn').querySelectorAll('.js-form').forEach(function(form){form.addEventListener('submit',function(e){e.preventDefault();var ok=true,first=null;
