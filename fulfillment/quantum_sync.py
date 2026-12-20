@@ -23,10 +23,10 @@ DRY = os.environ.get('DRY_RUN', '').lower() in ('1', 'true', 'yes')
 # Shopify SKU -> the Quantum product (its SKU code in the Quantum dashboard) and the print files.
 PRINT = {
     'TESTAMENTS-CH1-HC': {
-        'quantum_sku': 'TESTAMENT-HC-8.5X11-MATTE-SIDE-SEWN',   # Hardcover 8.5x11, matte, side-sewn
-        'page_count': 40,   # the 40-page INTERIOR file, unchanged
-        'interior_url': 'https://cdn.shopify.com/s/files/1/1036/6225/6442/files/testaments-ch1-interior-40.pdf?v=1797553342',
-        'cover_url': 'https://cdn.shopify.com/s/files/1/1036/6225/6442/files/testaments-ch1-cover.pdf?v=1797541541',
+        'quantum_sku': 'TESTAMENTS-HC-8X11-MATTE',   # plain hardcover 8x11 (not side-sewn)
+        'page_count': 40,   # the 40-page INTERIOR file, shrunk 5.7% to 8x11 with black top/bottom
+        'interior_url': 'https://cdn.shopify.com/s/files/1/1036/6225/6442/files/testaments-ch1-interior-8x11.pdf?v=1797771942',
+        'cover_url': 'https://cdn.shopify.com/s/files/1/1036/6225/6442/files/testaments-ch1-cover-8x11.pdf?v=1797771941',
     },
 }
 
