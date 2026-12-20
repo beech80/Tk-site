@@ -190,6 +190,9 @@ def main():
     for s in (p['quantum_sku'] for p in PRINT.values()):
         if s in have: print(f'Quantum product {s}: {have[s].get("name")} ({have[s].get("status")})')
         else: print(f' ! Quantum has no product with SKU {s}. Add it under Products in the Quantum dashboard.'); print('   Products this key can see:', [(p.get('sku'), p.get('name'), p.get('status')) for p in r.get('data', [])] or 'none')
+    if DRY:  # list everything this key can see, to pick or change the print product
+        for p in r.get('data', []):
+            print('  product:', json.dumps({k: p.get(k) for k in p if k not in ('created_at', 'updated_at')})[:600])
     st, b = quantum('GET', '/balance')
     if st == 200: print('Quantum balance:', json.dumps(b)[:200])
     if DRY:  # price a sample order so the SKU, files and shipping are checked end to end
