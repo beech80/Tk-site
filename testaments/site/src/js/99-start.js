@@ -1,5 +1,9 @@
   window.Museum={state:function(){var r=roomAt(P.x,P.z);return {mode:mode,x:P.x,z:P.z,yaw:P.yaw,room:r.id,near:near&&near.label,ov:ovKind}},set:function(x,z,yaw){P.x=x;P.z=z;P.yaw=yaw;P.pitch=0}};
   boot();
+  /* dev: quality switch and what one frame costs */
+  window.Museum.q=function(q){S.quality=q;quality();resize()};
+  window.Museum.fx=function(n){FX.lock=true;FX.level=n;LK.w=0};
+  window.Museum.stats=function(){var i=R.info,a=i.autoReset;i.autoReset=false;i.reset();if(HOOKS.render)HOOKS.render();else R.render(scene,cam);var o={calls:i.render.calls,tris:i.render.triangles,tex:i.memory.textures,geo:i.memory.geometries,tier:lookTier(),post:LK.post,pr:R.getPixelRatio(),fx:FX.level};i.autoReset=a;return o};
   window.Museum.ui=function(k,i){closeOv();({product:function(){openProduct(CH[i||0])},chapter:function(){openChapter(CH[i||0])},about:function(){openInfo("faq")},map:openMap,menu:openMenu,contact:openContact,list:openChapterList,reader:function(){openReader()}})[k]()};
   window.Museum.seats=function(){return inter.filter(function(o){return o.verb==='Sit'&&o.ap}).map(function(o){return {label:o.label,x:o.x,z:o.z,ap:o.ap}})};
   window.Museum.seated=function(){return !!(typeof PL!=='undefined'&&PL.seat)};

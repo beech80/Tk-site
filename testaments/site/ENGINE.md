@@ -37,3 +37,7 @@ Current plan: lobby x -14..14, z -6..-34 (h 10, skylight, monument at 0,-20). We
 - Performance: must run on phones. Respect `S.quality` ('auto'→ low on touch devices, medium on desktop; 'low','medium','high'). Keep real-time lights few (prefer baked/fake light: canvas lightmaps, additive glow planes, emissive). Merge or instance repeated geometry. Dispose nothing that is still used. Respect `S.reduced` (no camera bob, no big animations).
 - Edit **only the files you own**. If you need a change elsewhere, use a hook; if impossible, describe the exact change in your final report.
 - Do not commit or push. Do not change build.py, tools/, or assets/.
+
+## Soft shadows, reflections and furniture
+- `16-fx.js`: contact shading and floor reflections from the frame's depth, at half size. `FX.level` 2/1/0; steps down by itself on slow devices. Phones on Auto get the post pass too; a phone that loses its 3D view goes back to plain drawing (`localStorage t.plain`). Dev: `Museum.fx(0|1|2)` locks a level, `Museum.stats()` shows frame cost.
+- `86-furniture.js`: club chairs, dining chairs, cinema seats and benches, instanced. Models come from `tools/furniture.py` (Sculta, a build tool only). The box shapes stay as fallback until the file loads.

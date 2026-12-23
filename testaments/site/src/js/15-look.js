@@ -4,7 +4,8 @@
      Everything runs through HOOKS. HOOKS is declared in 20-engine.js, which
      is concatenated after this file, so registration waits one microtask
      (the engine itself only builds after three.js has loaded, much later).
-     Tiers: 'low' = no post, cheap single-plane material detail;
+     Tiers: 'low' = cheap single-plane material detail, no post (phones on 'auto' do get
+                     the post pass, see 16-fx.js);
             'medium' = HDR target + reduced-res bloom + vignette + dither;
             'high' = full-res-ish bloom (2 levels), monument shadows,
                      very light grain and edge chromatic aberration.
@@ -304,7 +305,7 @@
   var LK_VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
   function lookPostInit(){
     var caps=R.capabilities,ex=R.extensions;
-    LK.hdr=caps.isWebGL2?ex.has('EXT_color_buffer_float'):(ex.has('OES_texture_half_float')&&ex.has('OES_texture_half_float_linear')&&ex.has('EXT_color_buffer_half_float'));
+    LK.hdr=caps.isWebGL2&&(ex.has('EXT_color_buffer_float')||ex.has('EXT_color_buffer_half_float'));fxInit(sm);
     LK.pscene=new T.Scene();LK.pcam=new T.OrthographicCamera(-1,1,1,-1,0,1);LK.quad=new T.Mesh(new T.PlaneGeometry(2,2),null);LK.quad.frustumCulled=false;LK.pscene.add(LK.quad);
     function sm(fs,u){return new T.ShaderMaterial({uniforms:u,vertexShader:LK_VS,fragmentShader:fs,depthTest:false,depthWrite:false,toneMapped:false})}
     LK.mBright=sm('uniform sampler2D tSrc;uniform vec2 uTx;uniform float uThr;uniform float uKnee;varying vec2 vUv;\nvoid main(){vec3 c=(texture2D(tSrc,vUv+uTx*vec2(-.5,-.5)).rgb+texture2D(tSrc,vUv+uTx*vec2(.5,-.5)).rgb+texture2D(tSrc,vUv+uTx*vec2(-.5,.5)).rgb+texture2D(tSrc,vUv+uTx*vec2(.5,.5)).rgb)*.25;\nc=min(c,vec3(24.0));float l=max(c.r,max(c.g,c.b));float s=clamp(l-uThr+uKnee,0.0,2.0*uKnee);s=s*s/(4.0*uKnee+1e-4);float w=uThr<0.0?1.0:max(s,l-uThr)/max(l,1e-4);gl_FragColor=vec4(c*w,1.0);}',
@@ -312,31 +313,36 @@
     LK.mBlur=sm('uniform sampler2D tSrc;uniform vec2 uDir;varying vec2 vUv;\nvoid main(){vec3 c=texture2D(tSrc,vUv).rgb*.227027;c+=(texture2D(tSrc,vUv+uDir*1.3846).rgb+texture2D(tSrc,vUv-uDir*1.3846).rgb)*.316216;c+=(texture2D(tSrc,vUv+uDir*3.2308).rgb+texture2D(tSrc,vUv-uDir*3.2308).rgb)*.070270;gl_FragColor=vec4(c,1.0);}',
       {tSrc:{value:null},uDir:{value:new T.Vector2()}});
     LK.mFinal=sm(['uniform sampler2D tScene;uniform sampler2D tB1;uniform sampler2D tB2;uniform float uB1;uniform float uB2;uniform float uExp;uniform float uVig;uniform float uGrain;uniform float uCA;uniform float uT;uniform vec2 uAsp;uniform vec3 uTint;varying vec2 vUv;',
+      FX_UP,
       'vec3 RRT(vec3 v){vec3 a=v*(v+.0245786)-.000090537;vec3 b=v*(.983729*v+.4329510)+.238081;return a/b;}',
       'vec3 aces(vec3 c){const mat3 I=mat3(vec3(.59719,.07600,.02840),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777));const mat3 O=mat3(vec3(1.60475,-.10208,-.00327),vec3(-.53108,1.10813,-.07276),vec3(-.07367,-.00605,1.07602));c*=uExp/.6;c=I*c;c=RRT(c);c=O*c;return clamp(c,0.0,1.0);}',
       'vec3 srgb(vec3 c){return mix(pow(c,vec3(.41666))*1.055-.055,c*12.92,vec3(lessThanEqual(c,vec3(.0031308))));}',
       'float hs(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}',
       'void main(){vec2 d=vUv-.5;vec3 c;',
       ' if(uCA>0.0){vec2 o=d*dot(d,d)*uCA;c=vec3(texture2D(tScene,vUv-o).r,texture2D(tScene,vUv).g,texture2D(tScene,vUv+o).b);}else c=texture2D(tScene,vUv).rgb;',
+      ' if(uFx>0.0){vec4 x=fxUp(vUv);float l0=max(c.r,max(c.g,c.b));c=c*mix(x.a,1.0,smoothstep(.5,1.4,l0))+x.rgb;}',
       ' c+=texture2D(tB1,vUv).rgb*uB1;if(uB2>0.0)c+=texture2D(tB2,vUv).rgb*uB2;',
       ' float v=length(d*uAsp);c*=1.0-uVig*smoothstep(.35,1.0,v);',
       ' c=aces(c);',
       ' float Lg=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(Lg),c,1.06),0.0);',
-      ' c+=uTint*(1.0-smoothstep(.05,.6,Lg))+vec3(-.006,-.001,.010)*(1.0-smoothstep(0.0,.18,Lg))+vec3(.016,.006,-.012)*smoothstep(.25,.9,Lg);',
+      ' c+=(uTint*(1.0-smoothstep(.05,.6,Lg))+vec3(-.006,-.001,.010)*(1.0-smoothstep(0.0,.18,Lg)))*smoothstep(0.0,.09,Lg)+vec3(.016,.006,-.012)*smoothstep(.25,.9,Lg);',
       ' c=srgb(clamp(c,0.0,1.0));c=mix(c,c*c*(3.0-2.0*c),.14);',
       ' vec2 fc=gl_FragCoord.xy;float n1=hs(fc+fract(uT*7.13)*97.0),n2=hs(fc.yx+fract(uT*3.71)*61.0);',
       ' c+=(n1+n2-1.0)/255.0;',
       ' if(uGrain>0.0){float L=dot(c,vec3(.299,.587,.114));c+=(n1-.5)*uGrain*(1.0-L*.7);}',
       ' gl_FragColor=vec4(c,1.0);}'].join('\n'),
-      {tScene:{value:null},tB1:{value:null},tB2:{value:null},uB1:{value:.3},uB2:{value:0},uExp:{value:1.1},uVig:{value:.22},uGrain:{value:0},uCA:{value:0},uT:{value:0},uAsp:{value:new T.Vector2(1,1)},uTint:{value:new T.Vector3()}});
+      {tScene:{value:null},tB1:{value:null},tB2:{value:null},uB1:{value:.3},uB2:{value:0},uExp:{value:1.1},uVig:{value:.22},uGrain:{value:0},uCA:{value:0},uT:{value:0},uAsp:{value:new T.Vector2(1,1)},uTint:{value:new T.Vector3()},uFx:{value:0},tFx:{value:null},tDepth:{value:null},uFxT:{value:new T.Vector2()},uNF:{value:new T.Vector2()}});
   }
   function lookTargets(w,h){
-    ['rt','b1','b1b','b2','b2b'].forEach(function(k){if(LK[k]){LK[k].dispose();LK[k]=null}});
+    ['rt','b1','b1b','b2','b2b'].forEach(function(k){if(LK[k]){if(LK[k].depthTexture)LK[k].depthTexture.dispose();LK[k].dispose();LK[k]=null}});
     var hi=LK.tier==='high',o={type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false,stencilBuffer:false,generateMipmaps:false};
-    var mo={type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:true,generateMipmaps:false};
-    if(R.capabilities.isWebGL2&&T.WebGLMultisampleRenderTarget){LK.rt=new T.WebGLMultisampleRenderTarget(w,h,mo);LK.rt.samples=hi?4:(coarse?0:4)}
-    else{if(R.capabilities.isWebGL2&&!coarse)mo.samples=4;LK.rt=new T.WebGLRenderTarget(w,h,mo)}
-    if(LK.rtAO){LK.rtAO.dispose();LK.rtAO=null}LK.rtAO=new T.WebGLRenderTarget(w,h,o);if(LK.gtao)LK.gtao.setSize(w,h);
+    var mo={type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:false,generateMipmaps:false};
+    /* phones: 2x smoothing, and none while the page is held sharp to read the brochure (3x pixels) */
+    var ns=coarse?((typeof PL!=='undefined'&&PL.sharp)?0:2):4;
+    if(ns&&T.WebGLMultisampleRenderTarget){LK.rt=new T.WebGLMultisampleRenderTarget(w,h,mo);LK.rt.samples=ns}
+    else LK.rt=new T.WebGLRenderTarget(w,h,mo);
+    LK.rt.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);LK.rt.depthTexture.format=T.DepthFormat;LK.rt.depthTexture.minFilter=LK.rt.depthTexture.magFilter=T.NearestFilter;
+    fxTargets(w,h,o);
     var d1=hi?2:4,w1=Math.max(1,Math.round(w/d1)),h1=Math.max(1,Math.round(h/d1));
     LK.b1=new T.WebGLRenderTarget(w1,h1,o);LK.b1b=new T.WebGLRenderTarget(w1,h1,o);
     if(hi){var w2=Math.max(1,Math.round(w1/3)),h2=Math.max(1,Math.round(h1/3));LK.b2=new T.WebGLRenderTarget(w2,h2,o);LK.b2b=new T.WebGLRenderTarget(w2,h2,o)}
@@ -348,7 +354,7 @@
     var tier=lookTier();
     LK.tier=tier;
     if(LK.hdr===null){try{lookPostInit()}catch(e){LK.broken=true}}
-    var want=!LK.broken&&LK.hdr&&tier!=='low';
+    var want=!LK.broken&&LK.hdr&&(tier!=='low'||fxPhone());
     if(want!==LK.post){LK.post=want;R.toneMapping=want?T.NoToneMapping:T.ACESFilmicToneMapping;LK.w=0}
     if(!LK.post){R.render(scene,cam);return}
     try{
@@ -356,19 +362,14 @@
       if(w!==LK.w||h!==LK.h||LK.builtFor!==tier){lookTargets(w,h);LK.builtFor=tier}
       var hi=tier==='high';
       R.setRenderTarget(LK.rt);R.render(scene,cam);
-      /* ambient occlusion (desktop): GTAO over the scene, without glow/light planes, which are not surfaces */
-      var src=LK.rt.texture;
-      if(LK.gtao===undefined&&!coarse&&T.GTAOPass){LK.gtao=null;try{(function(){var g=new T.GTAOPass(scene,cam,w,h);
-        g.output=T.GTAOPass.OUTPUT.Default;g.blendIntensity=1;g.updateGtaoMaterial({radius:1.1,distanceExponent:1.6,thickness:1.6,scale:1.7,samples:16});g.updatePdMaterial({radius:6,lumaPhi:10,depthPhi:2,normalPhi:3,samples:16,rings:2});LK.gtao=g})()}catch(e){console.warn('look: ao unavailable',e);LK.gtao=false}}
-      if(LK.gtao&&S.ao!==false){if(!LK.aoHide||LK.aoN!==scene.children.length){LK.aoHide=[];LK.aoN=scene.children.length;scene.traverse(function(o){var m=o.material;if((o.isMesh||o.isSprite)&&m&&!Array.isArray(m)&&(m.transparent||m.depthWrite===false||m.blending===T.AdditiveBlending))LK.aoHide.push(o)})}
-        var vis=LK.aoHide.map(function(o){var v=o.visible;o.visible=false;return v});
-        try{LK.gtao.render(R,LK.rtAO,LK.rt);src=LK.rtAO.texture}finally{LK.aoHide.forEach(function(o,i){o.visible=vis[i]})}}
+      /* soft contact shading and floor reflections, worked out from the depth of this frame (16-fx.js) */
+      var src=LK.rt.texture,fx=fxRun(w,h);
       var b=LK.mBright.uniforms;b.tSrc.value=src;b.uTx.value.set(1/w,1/h);b.uThr.value=1.25;lookPass(LK.mBright,LK.b1);
       lookBlur(LK.b1,LK.b1b,1);if(!hi)lookBlur(LK.b1,LK.b1b,2);
       if(hi){b.tSrc.value=LK.b1.texture;b.uTx.value.set(1/LK.b1.width,1/LK.b1.height);b.uThr.value=-1;lookPass(LK.mBright,LK.b2);lookBlur(LK.b2,LK.b2b,1);lookBlur(LK.b2,LK.b2b,2)}
       var f=LK.mFinal.uniforms;f.tScene.value=src;f.tB1.value=LK.b1.texture;f.tB2.value=hi?LK.b2.texture:null;
-      f.uB1.value=hi?.22:.28;f.uB2.value=hi?.3:0;f.uExp.value=R.toneMappingExposure;f.uVig.value=hi?.26:.2;f.uGrain.value=S.reduced?0:(hi?.022:.012);f.uCA.value=0;f.uT.value=S.reduced?0:LK.t;
-      var asp=w/h;f.uAsp.value.set(Math.sqrt(asp),1/Math.sqrt(asp));f.uTint.value.fromArray(LK.tint);
-      lookPass(LK.mFinal,null);
+      f.uB1.value=hi?.22:.28;f.uB2.value=hi?.3:0;f.uExp.value=R.toneMappingExposure;f.uVig.value=hi?.26:.2;f.uGrain.value=S.reduced||coarse?0:(hi?.022:.012);f.uCA.value=0;f.uT.value=S.reduced?0:LK.t;
+      var asp=w/h;f.uAsp.value.set(Math.sqrt(asp),1/Math.sqrt(asp));f.uTint.value.fromArray(LK.tint);f.uFx.value=fx?1:0;f.tFx.value=fx;f.tDepth.value=LK.rt.depthTexture;if(fx){f.uFxT.value.set(1/fx.image.width,1/fx.image.height);f.uNF.value.set(cam.near,cam.far)}
+      lookPass(LK.mFinal,null);if(LK.chk!==w+'x'+h){LK.chk=w+'x'+h;fxCheck()}
     }catch(e){console.warn('look: post disabled',e);LK.broken=true;LK.post=false;R.toneMapping=T.ACESFilmicToneMapping;R.setRenderTarget(null);R.render(scene,cam)}
   }
