@@ -71,7 +71,7 @@
         libB(fab,pw-.08,.62,.13,sx,r.y+.8,r.z+.3,0,-.14);}
       for(var k2=0;k2<=ns;k2++){var ax=cx-rw/2+pw*k2;libB(arm,.07,.05,.56,ax,r.y+.66,r.z+.02);libB(base,.06,.3,.5,ax,r.y+.5,r.z+.02)}
     });
-    libMerge(fab,M.fabric);libMerge(base,M.dark);libMerge(arm,M.brass);if(riser.length)libMerge(riser,MAT.stone);
+    FURN.old.cine=[libMerge(fab,M.fabric),libMerge(base,M.dark),libMerge(arm,M.brass)];FURN.cine={x:cx,rows:rows,rw:rw};if(riser.length)libMerge(riser,new T.MeshStandardMaterial({color:0x17141b,roughness:1}));
     col(cx-rw/2-.25,cx+rw/2+.25,-53.05,-47.05);
     /* aisle step lights on both ends of each row (emissive strips, no real lights) */
     libScreenFx(cx,sy,sz,sw,sh,rows,rw);
@@ -137,7 +137,7 @@
     [-1,1].forEach(function(s){[-0.8,0.8].forEach(function(dz){var x=tx+s*(tw/2+.42),z=tz+dz,ry=s>0?Math.PI/2:-Math.PI/2;
       libB(chF,.48,.08,.46,x,.47,z);libB(chF,.06,.5,.46,x+s*.23,.78,z);
       [[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]].forEach(function(o){libB(chL,.03,.45,.03,x+o[0],.225,z+o[1])})})});
-    libMerge(chF,M.fabricWarm);libMerge(chL,M.brass);
+    FURN.old.chair=[libMerge(chF,M.fabricWarm),libMerge(chL,M.brass)];
     [tz-1.05,tz+1.05].forEach(function(z){libLamp(tx,.79,z,.42)});
     var tg=glow(tw*2.2,tl*1.2,0xffdcae,.22);tg.rotation.x=-Math.PI/2;tg.position.set(tx,.795,tz);scene.add(tg);
     col(tx-tw/2-.75,tx+tw/2+.75,tz-tl/2-.05,tz+tl/2+.05);
@@ -149,7 +149,7 @@
     var cf=[],cb=[];
     [-1,1].forEach(function(s){var x=lx+s*1.15;
       libB(cb,.86,.2,.86,x,.16,lz);libB(cf,.84,.2,.84,x,.36,lz);libB(cf,.2,.6,.84,x+s*.34,.66,lz);libB(cf,.84,.42,.16,x,.56,lz-.36);libB(cf,.84,.42,.16,x,.56,lz+.36)});
-    libMerge(cf,M.fabric);libMerge(cb,M.dark);
+    FURN.old.club=[libMerge(cf,M.fabric),libMerge(cb,M.dark)];
     var st=[];libB(st,.5,.5,.5,lx,.25,lz-.1);libMerge(st,M.marble);libLamp(lx,.5,lz-.1,.5);
     col(lx-1.65,lx+1.65,lz-.5,lz+.45);
     floorGlow(lx,lz,4.6,3.4,0xffe0b8,.16);

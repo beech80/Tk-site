@@ -35,6 +35,7 @@
     var ld=new T.GLTFLoader(),cache={},maxA=R.capabilities.getMaxAnisotropy(),low=lookTier()==='low';
     function get(id,cb){if(cache[id]){if(cache[id].done)cb(cache[id].done);else cache[id].push(cb);return}cache[id]=[cb];
       ld.load('assets/models/'+id+'/'+id+'.json',function(g){var q=cache[id];cache[id]={done:g};q.forEach(function(f){f(g)})},undefined,function(e){console.warn('props: '+id,e)})}
+    furnLoad(ld);
     var pend=PROPS.slice();
     HOOKS.frame.push(function(){if(!pend.length||mode==='load')return;
       for(var i=pend.length-1;i>=0;i--){var p=pend[i];if(Math.hypot(P.x-p[1],P.z-p[2])<30){pend.splice(i,1);propsPlace(p)}}});
@@ -45,7 +46,8 @@
           ['map','normalMap','roughnessMap','metalnessMap','aoMap'].forEach(function(k){if(mt[k])mt[k].anisotropy=low?1:Math.min(8,maxA)});
           mt.envMapIntensity=.6;if(low)mt.normalMap=null;
           m.castShadow=false;m.receiveShadow=false});
-        scene.add(o);if(p[5]){var hz=p[7]||p[5];p.col=col(p[1]-p[5],p[1]+p[5],p[2]-hz,p[2]+hz)}
+        scene.add(o);if(!p[6]){var bb=new T.Box3().setFromObject(o);furnPool((bb.min.x+bb.max.x)/2,(bb.min.z+bb.max.z)/2,(bb.max.x-bb.min.x)*(p[0].indexOf('plant')>0?.62:1),(bb.max.z-bb.min.z)*(p[0].indexOf('plant')>0?.62:1),0)}
+        if(p[5]){var hz=p[7]||p[5];p.col=col(p[1]-p[5],p[1]+p[5],p[2]-hz,p[2]+hz)}
       });
     }
   }
