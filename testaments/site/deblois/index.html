@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Listen &amp; Read · TESTAMENTS</title>
+<meta name="description" content="The full interview, to play while you read. Coming soon.">
+<!-- Remove the next line when the recording is released. -->
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Inter:wght@300..600&display=swap">
+<style>
+:root{--violet:#B49BE0;--purple:#6E42A3;--display:"Bodoni Moda","Didot",Georgia,serif;--sans:"Inter","Helvetica Neue",Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:radial-gradient(90% 55% at 50% 42%,rgba(110,66,163,.30),transparent 70%),#080808;color:#fff;font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+header,footer{padding:26px 22px;text-align:center}
+header a{font-family:var(--display);font-size:20px;letter-spacing:.2em;color:#fff;text-decoration:none}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:560px;margin:0 auto;padding:12px 22px;text-align:center}
+.k{margin:0;font-size:13px;font-weight:500;letter-spacing:.14em;color:var(--violet)}
+h1{margin:16px 0 14px;font:400 clamp(46px,14vw,76px)/1.02 var(--display)}
+.s{margin:0;color:#c9c6c0;max-width:36ch}
+.player{width:100%;margin-top:42px;padding:26px 22px 20px;border:1px solid #303030;background:rgba(8,8,8,.55)}
+.row{display:flex;align-items:center;justify-content:center;gap:22px}
+button{font:inherit;color:#fff;background:none;border:1px solid rgba(255,255,255,.7);cursor:pointer}
+.play{width:76px;height:76px;border-radius:50%;display:grid;place-items:center}
+.play svg{width:28px;height:28px;fill:currentColor}
+.skip{min-width:56px;height:44px;font-size:14px;border-color:#3a3a3a}
+button:hover:enabled{background:var(--purple);border-color:var(--purple)}
+button:disabled{color:#a9a69f;border-color:#4a4a4a;cursor:default}
+:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+input{width:100%;height:32px;margin:18px 0 0;accent-color:var(--violet)}
+.t{display:flex;justify-content:space-between;font-size:14px;color:#b8b6b1;font-variant-numeric:tabular-nums}
+#msg{margin:14px 0 0;font-size:15px;color:#c9c6c0}
+.go{display:inline-block;padding:13px 24px;border:1px solid rgba(255,255,255,.7);color:#fff;text-decoration:none}
+.go:hover{background:var(--purple);border-color:var(--purple)}
+</style>
+</head>
+<body>
+<header><a href="/">TESTAMENTS</a></header>
+<main>
+  <p class="k">Listen &amp; Read</p>
+  <h1 id="h">Coming Soon</h1>
+  <p class="s" id="sub">The full interview, to play while you read. The recording isn’t out yet. Scan the code again when it is.</p>
+  <section class="player" aria-label="The full interview">
+    <div class="row">
+      <button class="skip" id="back" type="button" aria-label="Back 15 seconds" hidden>−15</button>
+      <button class="play" id="play" type="button" aria-label="Not released yet" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ic" d="M7 10V7a5 5 0 0 1 10 0v3h1.5v11h-13V10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg></button>
+      <button class="skip" id="fwd" type="button" aria-label="Forward 15 seconds" hidden>+15</button>
+    </div>
+    <input id="bar" type="range" min="0" max="1000" value="0" aria-label="Position in the recording" disabled>
+    <div class="t"><span id="now">0:00</span><span id="len">13 min</span></div>
+    <p id="msg" role="status" hidden></p>
+  </section>
+</main>
+<footer><a class="go" href="/">Visit the museum</a></footer>
+<script>
+/* RELEASE SWITCH. Everything on this site is public, so the recording must NOT be added to the
+   repository before release day. To release: add the file as testaments/site/deblois/interview.mp3,
+   set AUDIO to 'interview.mp3', and remove the "robots" line at the top. */
+var AUDIO='';
+(function(){
+  if(!AUDIO)return;
+  var $=function(i){return document.getElementById(i)},a=new Audio(),drag=false,
+    P='M8 5v14l11-7z',H='M7 5h4v14H7zM13 5h4v14h-4z';
+  a.preload='metadata';
+  function f(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+  function ui(){$('ic').setAttribute('d',a.paused?P:H);$('play').setAttribute('aria-label',a.paused?'Play the interview':'Pause')}
+  function pos(){if(!drag&&a.duration)$('bar').value=a.currentTime/a.duration*1000;$('now').textContent=f(a.currentTime);$('bar').setAttribute('aria-valuetext',f(a.currentTime))}
+  function bad(){$('msg').hidden=false;$('msg').textContent='The recording couldn’t play. Check your connection and try again.'}
+  function jump(s){a.currentTime=Math.max(0,Math.min(a.duration||0,a.currentTime+s))}
+  $('h').textContent='The full interview';$('sub').textContent='Press play, and read along.';
+  ['play','bar'].forEach(function(i){$(i).disabled=false});$('back').hidden=$('fwd').hidden=false;
+  $('play').onclick=function(){$('msg').hidden=true;if(a.paused)a.play().catch(bad);else a.pause()};
+  $('back').onclick=function(){jump(-15)};$('fwd').onclick=function(){jump(15)};
+  $('bar').oninput=function(){drag=true;$('now').textContent=f(this.value/1000*(a.duration||0))};
+  $('bar').onchange=function(){drag=false;if(a.duration)a.currentTime=this.value/1000*a.duration};
+  a.onplay=a.onpause=a.onended=ui;a.ontimeupdate=pos;a.onerror=bad;a.onloadedmetadata=function(){$('len').textContent=f(a.duration)};
+  a.src=AUDIO;ui();
+})();
+</script>
+</body>
+</html>
