@@ -5,8 +5,8 @@
 <script>if(location.protocol==='http:'&&/(^|\.)testaments\.press$/.test(location.hostname))location.replace('https:'+location.href.slice(5))</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Listen &amp; Read · TESTAMENTS</title>
-<meta name="description" content="The full interview, to play while you read. Coming soon.">
-<!-- Remove the next line when the recording is released. -->
+<meta name="description" content="The full interview, to play while you read.">
+<!-- Keeps the page out of search engines. Remove the next line to let people find it there. -->
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,25 +41,23 @@ input{width:100%;height:32px;margin:18px 0 0;accent-color:var(--violet)}
 <header><a href="/">TESTAMENTS</a></header>
 <main>
   <p class="k">Listen &amp; Read</p>
-  <h1 id="h">Coming Soon</h1>
-  <p class="s" id="sub">The full interview, to play while you read. The recording isn’t out yet. Scan the code again when it is.</p>
+  <h1 id="h">The full interview</h1>
+  <p class="s" id="sub">Press play, and read along.</p>
   <section class="player" aria-label="The full interview">
     <div class="row">
       <button class="skip" id="back" type="button" aria-label="Back 15 seconds" hidden>−15</button>
-      <button class="play" id="play" type="button" aria-label="Not released yet" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ic" d="M7 10V7a5 5 0 0 1 10 0v3h1.5v11h-13V10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg></button>
+      <button class="play" id="play" type="button" aria-label="Play the interview" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ic" d="M7 10V7a5 5 0 0 1 10 0v3h1.5v11h-13V10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg></button>
       <button class="skip" id="fwd" type="button" aria-label="Forward 15 seconds" hidden>+15</button>
     </div>
     <input id="bar" type="range" min="0" max="1000" value="0" aria-label="Position in the recording" disabled>
-    <div class="t"><span id="now">0:00</span><span id="len">13 min</span></div>
+    <div class="t"><span id="now">0:00</span><span id="len">13:47</span></div>
     <p id="msg" role="status" hidden></p>
   </section>
 </main>
 <footer><a class="go" href="/">Visit the museum</a></footer>
 <script>
-/* RELEASE SWITCH. Everything on this site is public, so the recording must NOT be added to the
-   repository before release day. To release: add the file as testaments/site/deblois/interview.mp3,
-   set AUDIO to 'interview.mp3', and remove the "robots" line at the top. */
-var AUDIO='';
+/* Released January 1, 2027. To take it down, set AUDIO to '' and delete interview.mp3 from this folder. */
+var AUDIO='interview.mp3';
 (function(){
   if(!AUDIO)return;
   var $=function(i){return document.getElementById(i)},a=new Audio(),drag=false,
