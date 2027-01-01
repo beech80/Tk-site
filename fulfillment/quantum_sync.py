@@ -26,7 +26,7 @@ PRINT = {
         'quantum_sku': 'TESTAMENTS-HC-8X11-MATTE',   # plain hardcover 8x11 (not side-sewn)
         'page_count': 40,   # the 40-page INTERIOR file, shrunk 5.7% to 8x11 with black top/bottom
         'interior_url': 'https://cdn.shopify.com/s/files/1/1036/6225/6442/files/testaments-ch1-interior-8x11.pdf?v=1797771942',
-        'cover_url': 'https://cdn.shopify.com/s/files/1/1036/6225/6442/files/testaments-ch1-cover-8x11.pdf?v=1797771941',
+        'cover_url': 'https://cdn.shopify.com/s/files/1/1036/6225/6442/files/testaments-ch1-cover-8x11-v2.pdf?v=1798826643',
     },
 }
 
