@@ -19,6 +19,7 @@ API_VERSION = '2025-10'
 QUANTUM = 'https://api.quantum-production.com/v1'
 ADVANCE = os.environ.get('SANDBOX_ADVANCE', '').lower() in ('1', 'true', 'yes')
 DRY = os.environ.get('DRY_RUN', '').lower() in ('1', 'true', 'yes')
+LOW_BALANCE_CENTS = 4000   # about two books
 
 # Shopify SKU -> the Quantum product (its SKU code in the Quantum dashboard) and the print files.
 PRINT = {
@@ -173,6 +174,16 @@ def track(o):
     print(f' ✓ {o["name"]} shipped via {sh.get("carrier")} {", ".join(nums)}')
     return True
 
+def report_balance():
+    """Tells the workflow whether the print balance is low, so it can open or close the top-up reminder."""
+    st, b = quantum('GET', '/balance')
+    cents = ((b or {}).get('available') or {}).get('amount')
+    if st != 200 or not isinstance(cents, (int, float)): print(f' ! balance check failed ({st})'); return
+    low = cents < LOW_BALANCE_CENTS
+    print('Print balance is', 'LOW: top it up on the Quantum Billing page.' if low else 'fine.')
+    if os.environ.get('GITHUB_OUTPUT'):
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as f: f.write(f'low={"yes" if low else "no"}\n')
+
 def main():
     global TOKEN
     for k in ('SHOPIFY_CLIENT_ID', 'SHOPIFY_CLIENT_SECRET', 'QUANTUM_KEY'):
@@ -212,6 +223,7 @@ def main():
     print('Checking shipments...')
     for o in orders('tag:quantum-sent -tag:quantum-shipped' + only):
         ok = track(o) and ok
+    if mode != 'SANDBOX' and not DRY: report_balance()
     print('Done.')
     if not ok: sys.exit(1)  # a failed run makes GitHub email you
 

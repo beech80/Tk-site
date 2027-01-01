@@ -18,6 +18,7 @@ concurrency:
   cancel-in-progress: false
 permissions:
   contents: read
+  issues: write   # the low-balance reminder
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -25,6 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Sync orders
+        id: sync
         env:
           SHOPIFY_STORE: njhh4f-b2.myshopify.com
           SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
@@ -33,3 +35,21 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
           SANDBOX_ADVANCE: ${{ inputs.sandbox_advance }}
         run: python3 fulfillment/quantum_sync.py
+      # One reminder at a time: opened (GitHub emails the owner) when the balance is low, closed after a top-up.
+      - name: Low-balance reminder
+        if: always() && steps.sync.outputs.low != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LOW: ${{ steps.sync.outputs.low }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          title='Top up the print account'
+          n=$(gh issue list --state open --author 'app/github-actions' --json number,title --jq "map(select(.title==\"$title\"))[0].number // empty")
+          if [ "$LOW" = yes ] && [ -z "$n" ]; then
+            gh issue create --title "$title" --assignee "$OWNER" --body "@$OWNER The print account needs a top-up so hardcover orders keep printing. Add money here: https://www.quantum-production.com/app/billing
+
+          This closes by itself once the balance is back up."
+          elif [ "$LOW" = no ] && [ -n "$n" ]; then
+            gh issue close "$n" --comment "Topped up."
+          fi
